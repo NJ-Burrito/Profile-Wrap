@@ -21,6 +21,14 @@
 
 </div>
 
+**Install (Claude Code plugin, one line):**
+
+```bash
+uv tool install https://github.com/NJ-Burrito/Profile-Wrap/releases/download/v0.6.0/profile_wrap-0.6.0-py3-none-any.whl && claude plugin marketplace add NJ-Burrito/Profile-Wrap && claude plugin install profile-wrap@profile-wrap
+```
+
+Or [download the desktop app](https://github.com/NJ-Burrito/Profile-Wrap/releases/latest). All four ways: [Pick how you want it](#pick-how-you-want-it-all-free-).
+
 ---
 
 [![CI](https://github.com/NJ-Burrito/Profile-Wrap/actions/workflows/ci.yml/badge.svg)](https://github.com/NJ-Burrito/Profile-Wrap/actions/workflows/ci.yml)

@@ -1,0 +1,37 @@
+name: "Bug report"
+description: "Report something that does not work. Keep tokens, secrets, and private posts out of the report."
+labels: ["bug"]
+body:
+  - type: textarea
+    id: actual
+    attributes:
+      label: "What happened?"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: "What did you expect?"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: "Steps to reproduce"
+      description: "Use the smallest example. If the demo fails, include sanitized profile-wrap demo run output."
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: "profile-wrap --version"
+  - type: input
+    id: platform
+    attributes:
+      label: "Operating system and Python version"
+  - type: textarea
+    id: doctor
+    attributes:
+      label: "profile-wrap doctor output"
+      description: "Remove credentials, private posts, account names, and other private details before pasting."
+      render: shell

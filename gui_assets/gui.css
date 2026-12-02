@@ -68,6 +68,9 @@ html[dir="rtl"] nav a[aria-current="page"]::before { border-radius: 4px 0 0 4px;
 .side .ghost { background: rgba(251, 246, 232, .05); border-color: var(--side-line); color: var(--side-ink); min-height: 38px; padding: 7px 10px; font-size: 13.5px; }
 .side .ghost:hover { background: rgba(251, 246, 232, .12); filter: none; }
 .foot-note { margin: 0; color: var(--side-muted); font-size: 12px; line-height: 1.6; }
+.made-by { display: grid; gap: 2px; }
+.made-by nj-signature { inline-size: min(100%, 9.5rem); color: var(--side-ink); --nj-sig-glow: #d9a22e; }
+.made-by .nj-sig { min-height: 0; box-shadow: none; filter: none; transform: none; }
 
 /* ---- page */
 main { padding: 34px clamp(18px, 4vw, 52px) 72px; max-width: 1100px; width: 100%; }

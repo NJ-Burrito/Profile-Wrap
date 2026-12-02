@@ -3,6 +3,12 @@
 All notable changes to Profile-Wrap. The format follows [Keep a Changelog](https://keepachangelog.com/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- The author's animated signature (`<nj-signature>`, from his nj-signature-kit): in both README languages (`docs/assets/nj-signature-{dark,light}.gif`), in the footer of the English and Arabic site (`site/nj-signature.js`, loaded from the site itself; the page's `script-src` gains `'self'`), and in the desktop app's side panel under the version line (served from `/assets/`, so the strict `'self'` CSP holds). It writes itself on hover or focus, flourishes on click, and honours reduced motion.
+
 ## [0.6.0] - 2026-11-28
 
 ### Added

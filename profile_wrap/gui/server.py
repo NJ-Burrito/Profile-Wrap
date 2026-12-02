@@ -32,7 +32,8 @@ SCREENS: Dict[str, str] = {"/": "home", "/board": "board", "/providers": "provid
 TITLES = {"home": "Home", "board": "Board", "providers": "Providers", "build": "Build", "settings": "Settings",
           "connect": "Connect LinkedIn"}
 ASSET_TYPES = {"gui.css": "text/css; charset=utf-8", "gui.js": "text/javascript; charset=utf-8",
-               "mark.svg": "image/svg+xml", "i18n/en.json": "application/json; charset=utf-8",
+               "mark.svg": "image/svg+xml",
+               "nj-signature.js": "text/javascript; charset=utf-8", "nj-signature.css": "text/css; charset=utf-8", "i18n/en.json": "application/json; charset=utf-8",
                "i18n/ar.json": "application/json; charset=utf-8"}
 MAX_BODY = 20000
 DOCTOR_TTL = 60.0

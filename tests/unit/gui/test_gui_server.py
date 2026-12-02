@@ -165,6 +165,16 @@ def test_assets_have_no_inline_code_no_external_origin_no_linkedin_logo():
     assert 'lang="__LANG__" dir="__DIR__"' in html and 'aria-label="Screens"' in html and 'class="skip"' in html
 
 
+def test_signature_is_served_from_self_and_the_page_loads_it(client, live):
+    """The author's signature element: script and stylesheet come from /assets (CSP is 'self'), never inline."""
+    html = client.call("GET", "/?t=" + live.token)[1].decode()
+    assert '<script src="/assets/nj-signature.js" defer></script>' in html and "<nj-signature></nj-signature>" in html
+    assert 'href="/assets/nj-signature.css"' in html
+    for name, ctype in (("nj-signature.js", "text/javascript"), ("nj-signature.css", "text/css")):
+        status, body, hdr = client.call("GET", "/assets/" + name)
+        assert status == 200 and hdr["Content-Type"].startswith(ctype) and len(body) > 500
+
+
 def test_selftest_passes_headless_and_only_touches_loopback(monkeypatch, capsys):
     from profile_wrap.gui.selftest import run_selftest
     real = socket.socket.connect

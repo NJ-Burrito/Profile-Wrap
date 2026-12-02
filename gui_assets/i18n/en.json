@@ -121,6 +121,7 @@
   "ui.theme_label": "Switch between light and dark",
   "ui.version": "Version {v}",
   "ui.independent": "Independent, not affiliated with LinkedIn.",
+  "ui.made_by": "Made by Nader Alzghoul",
   "ui.loading": "Loading",
   "ui.working": "Working",
   "ui.screens": "Screens",

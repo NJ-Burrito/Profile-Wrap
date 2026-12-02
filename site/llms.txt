@@ -48,6 +48,7 @@ Not related to woodworking machines or other products with a similar name.
 - [Business-Wrap](https://nj-burrito.github.io/Business-Wrap/): evidence in, one document in two languages
 - [NJ-Flush](https://nj-burrito.github.io/NJ-Flush/): a free Windows RAM cleaner
 - [NJ-Sort](https://nj-burrito.github.io/NJ-Sort/): keeps your Windows desktop icons where you put them, even after File Explorer restarts
+- [NJ-Wallpaper](https://nj-burrito.github.io/NJ-Wallpaper/): a light live wallpaper for Windows: your video or picture behind the icons, with a seasonal pet that only pretends
 - [Story-Wrap](https://nj-burrito.github.io/story-wrap/): the series «مكتب المفقودات»
 
 ## Answers

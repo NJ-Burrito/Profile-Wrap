@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U=' 'sha256-Prt7JRniMJxosirBAnmHlrY6DIs7UOscK/+JCAHLZrs=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U=' 'sha256-Prt7JRniMJxosirBAnmHlrY6DIs7UOscK/+JCAHLZrs=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
@@ -418,6 +418,7 @@ footer{padding:2.5rem 0 calc(2.5rem + env(safe-area-inset-bottom));background:va
 footer a{color:var(--on-dark)}
 footer .wrap{display:flex;flex-direction:column;gap:.7rem}
 footer strong{color:var(--on-dark)}
+footer nj-signature{inline-size:min(100%,15rem);margin-block:.2rem;--nj-sig-glow:var(--mustard)}
 footer .family{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:.6rem 1.4rem}footer .family li{line-height:1.45}footer .family a{font-weight:600}footer .family span{display:block;opacity:.85;font-size:.92rem}
 
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
@@ -650,8 +651,10 @@ table,caption{text-align:right}
     <ul class="family"><li><a href="https://nj-burrito.github.io/">الموقع الشخصي</a><span>أعمال نادر</span></li><li><a href="https://nj-burrito.github.io/NJ-Kit/">NJ-Kit</a><span>منهج عمل مجاني لـ Claude Code</span></li><li><a href="https://nj-burrito.github.io/QA-Wrap/">QA Wrap</a><span>اختبر الصفحة، وخذ تقرير الخلل جاهزا</span></li><li><a href="https://nj-burrito.github.io/Business-Wrap/">Business-Wrap</a><span>أدلة تدخل، ووثيقة واحدة بلغتين</span></li><li><a href="https://nj-burrito.github.io/NJ-Whip/ar/">NJ-Whip</a><span>سوط على الشاشة يوجه Claude Code</span></li><li><a href="https://nj-burrito.github.io/NJ-Flush/">NJ-Flush</a><span>حرّر ذاكرة ويندوز بنقرتين</span></li><li><a href="https://nj-burrito.github.io/NJ-Sort/">NJ-Sort</a><span>يُبقي أيقونات سطح مكتب ويندوز حيث وضعتها، حتى بعد إعادة تشغيل مستكشف الملفات</span></li><li><a href="https://nj-burrito.github.io/NJ-Wallpaper/">NJ-Wallpaper</a><span>خلفية حيّة خفيفة لويندوز</span></li><li><a href="https://nj-burrito.github.io/story-wrap/ar/">Story-Wrap</a><span>سلسلة «مكتب المفقودات»</span></li><li><a href="https://github.com/NJ-Burrito">GitHub</a> · <a href="https://www.linkedin.com/in/nader-alzghoul">LinkedIn</a> · <a href="https://nj-burrito.github.io/ar/#contact">تواصل</a></li></ul>
     <p>صانع Profile-Wrap (ويُكتب أيضا Profile Wrap) هو نادر الزغول (Nader Alzghoul)، المعروف باسم NJ-Burrito أو NJ، مهندس أتمتة اختبارات الجودة في عمّان، الأردن.</p>
     <p>Profile-Wrap ليس تابعا للينكدإن ولا معتمدا منها. مجاني ومفتوح المصدر بترخيص MIT.</p>
+    <p><nj-signature lang="ar"></nj-signature></p>
   </div>
 </footer>
+<script src="../nj-signature.js" defer></script>
 <script>
 document.querySelectorAll(".faq details").forEach(function(d){d.addEventListener("toggle",function(){if(d.open)document.querySelectorAll(".faq details[open]").forEach(function(o){if(o!==d)o.open=false})})});
 </script>

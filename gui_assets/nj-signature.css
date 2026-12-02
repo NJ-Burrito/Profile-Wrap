@@ -1,0 +1,13 @@
+/* <nj-signature> styles, for pages whose CSP blocks the inline <style> nj-signature.js would add */
+nj-signature{display:inline-block;inline-size:min(100%,20rem);color:inherit;vertical-align:middle}
+nj-signature .nj-sig{display:block;inline-size:100%;margin:0;padding:.25rem 0;border:0;border-radius:6px;background:none;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+nj-signature .nj-sig:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+nj-signature svg{display:block;inline-size:100%;block-size:auto;overflow:visible;fill:none;stroke:currentColor;stroke-width:9.2;stroke-linecap:round;stroke-linejoin:round}
+nj-signature .nj-sig__ghost{opacity:0}
+nj-signature .nj-sig.is-glow svg{animation:nj-sig-glow 640ms ease-out var(--nj-sig-glow-delay,0ms) both}
+@keyframes nj-sig-glow{0%{filter:drop-shadow(0 0 0 transparent)}
+35%{filter:drop-shadow(0 0 7px var(--nj-sig-glow,currentColor))}
+100%{filter:drop-shadow(0 0 0 transparent)}
+}
+@media (prefers-reduced-motion:reduce){nj-signature .nj-sig.is-glow svg{animation:none}
+}

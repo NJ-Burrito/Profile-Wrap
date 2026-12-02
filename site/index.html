@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U=' 'sha256-2djHSUkefYGrC8ARDt208cK7FPojLo+JdE/HdAqPFtQ=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U=' 'sha256-2djHSUkefYGrC8ARDt208cK7FPojLo+JdE/HdAqPFtQ=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
@@ -456,6 +456,7 @@ footer{padding:2.5rem 0 calc(2.5rem + env(safe-area-inset-bottom));background:va
 footer a{color:var(--on-dark)}
 footer .wrap{display:flex;flex-direction:column;gap:.7rem}
 footer strong{color:var(--on-dark)}
+footer nj-signature{inline-size:min(100%,15rem);margin-block:.2rem;--nj-sig-glow:var(--mustard)}
 footer .family{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:.6rem 1.4rem}footer .family li{line-height:1.45}footer .family a{font-weight:600}footer .family span{display:block;opacity:.85;font-size:.92rem}
 
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
@@ -702,8 +703,10 @@ footer .family{list-style:none;margin:0;padding:0;display:grid;grid-template-col
     <ul class="family" lang="en"><li><a href="https://nj-burrito.github.io/">Portfolio</a><span>Nader's work</span></li><li><a href="https://nj-burrito.github.io/NJ-Kit/">NJ-Kit</a><span>a free working method for Claude Code</span></li><li><a href="https://nj-burrito.github.io/QA-Wrap/">QA Wrap</a><span>test the page, get the bug report</span></li><li><a href="https://nj-burrito.github.io/Business-Wrap/">Business-Wrap</a><span>evidence in, one document in two languages</span></li><li><a href="https://nj-burrito.github.io/NJ-Whip/">NJ-Whip</a><span>an on-screen whip that steers Claude Code</span></li><li><a href="https://nj-burrito.github.io/NJ-Flush/">NJ-Flush</a><span>free Windows RAM with one double-click</span></li><li><a href="https://nj-burrito.github.io/NJ-Sort/">NJ-Sort</a><span>keeps your Windows desktop icons where you put them, even after File Explorer restarts</span></li><li><a href="https://nj-burrito.github.io/NJ-Wallpaper/">NJ-Wallpaper</a><span>a light live wallpaper for Windows</span></li><li><a href="https://nj-burrito.github.io/story-wrap/">Story-Wrap</a><span>the series «مكتب المفقودات»</span></li><li><a href="https://github.com/NJ-Burrito">GitHub</a> · <a href="https://www.linkedin.com/in/nader-alzghoul">LinkedIn</a> · <a href="https://nj-burrito.github.io/#contact">Contact</a></li></ul>
     <p>Profile-Wrap (also written Profile Wrap, profile-wrap) is made by Nader Alzghoul (نادر الزغول), also known as NJ-Burrito or NJ, a QA Automation Engineer in Amman, Jordan.</p>
     <p>Profile-Wrap is not affiliated with or endorsed by LinkedIn. Free and open source under the MIT licence.</p>
+    <p><nj-signature lang="en"></nj-signature></p>
   </div>
 </footer>
+<script src="nj-signature.js" defer></script>
 
 <script>
 (function(){

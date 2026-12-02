@@ -186,6 +186,16 @@
       "rule": "media-unlisted",
       "sha256": "912efcbcdb1dda4a25271e7e71185a12ad1630ab0ec2f86f00fde43a20d4e24b",
       "reason": "Profile-Wrap 0.6.0 media (site/brand/lockup-rtl-light.svg): rendered from the demo workspace or drawn by brand/make_brand.py, fictional content"
+    },
+    {
+      "rule": "media-unlisted",
+      "sha256": "7bb193c1c796274035ee84da020478ff8cacc4fc3600cbe1f7b6fb553dced212",
+      "reason": "the author's own animated signature (dark README variant), from his nj-signature-kit; no personal data beyond the signature he chose to publish (Nader, 2026-12-03)"
+    },
+    {
+      "rule": "media-unlisted",
+      "sha256": "d3863973bb052a1a44e6f282a2baa789b0e5e385c47e3fad2727b8a7d28c7bd2",
+      "reason": "the author's own animated signature (light README variant), from his nj-signature-kit; no personal data beyond the signature he chose to publish (Nader, 2026-12-03)"
     }
   ]
 }

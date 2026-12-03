@@ -7,6 +7,11 @@
 
 <img src="docs/assets/hero.gif" alt="Profile-Wrap turns an idea into a checked LinkedIn post: idea, facts, GIF post, review, official API, posted. You tap Allow." width="640">
 
+<p align="center"><a href="https://nj-burrito.github.io/"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/nj-signature-dark.gif">
+  <img src="docs/assets/nj-signature-light.gif" alt="Nader Alzghoul's signature" width="360">
+</picture></a></p>
+
 # Profile-Wrap
 
 ## Your LinkedIn week, drafted and checked. You approve.
@@ -41,11 +46,6 @@ Or [download the desktop app](https://github.com/NJ-Burrito/Profile-Wrap/release
 
 **Profile-Wrap is a free, open-source LinkedIn post manager and scheduler, made by [Nader Alzghoul](https://nj-burrito.github.io/) (NJ-Burrito).**
 It plans your week of posts, writes them in your voice and checks each one.
-
-<a href="https://nj-burrito.github.io/"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/nj-signature-dark.gif">
-  <img src="docs/assets/nj-signature-light.gif" alt="Nader Alzghoul's signature" width="360">
-</picture></a>
 
 [🌐 Website](https://nj-burrito.github.io/Profile-Wrap/) · [العربية](https://nj-burrito.github.io/Profile-Wrap/ar/)
 
@@ -229,11 +229,6 @@ No. It is an independent project by [Nader Alzghoul](https://www.linkedin.com/in
 **Profile-Wrap** مدير منشورات لينكدإن مجاني ومفتوح المصدر. يخطط منشورات أسبوعك، ويكتبها بأسلوبك، ويفحص كل منشور قبل نشره. لا يُنشر شيء حتى توافق عليه بنفسك. يعمل بالعربية والإنجليزية، على ويندوز وماك ولينكس.
 
 [⬇️ حمّل التطبيق المجاني](https://github.com/NJ-Burrito/Profile-Wrap/releases/latest) · [الصفحة العربية الكاملة](https://nj-burrito.github.io/Profile-Wrap/ar/)
-
-<a href="https://nj-burrito.github.io/"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/nj-signature-dark.gif">
-  <img src="docs/assets/nj-signature-light.gif" alt="توقيع نادر الزغول" width="360">
-</picture></a>
 
 <br>
 

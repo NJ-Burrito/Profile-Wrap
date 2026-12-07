@@ -231,6 +231,7 @@ def test_hostile_upload_host_is_refused_and_the_token_goes_nowhere_else(env):
         with pytest.raises(Exception):
             api.check_upload_url(bad)
     assert api.check_upload_url("https://upload.licdn.com/mp/1") == "upload.licdn.com"
+    assert api.check_upload_url("https://www.linkedin.com/dms-uploads/sp/abc") == "www.linkedin.com"
 
 
 def test_bearer_token_is_sent_only_to_allowlisted_endpoints(env):

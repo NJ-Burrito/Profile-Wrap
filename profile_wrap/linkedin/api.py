@@ -42,6 +42,9 @@ def check_upload_url(url: str) -> str:
     host = (parts.hostname or "").lower()
     if parts.scheme != "https" or not host:
         raise HttpError("blocked_host", f"refusing upload URL that is not https: {url[:60]}")
+    # LinkedIn's Images API hands out https://www.linkedin.com/dms-uploads/... upload URLs.
+    if host == policy.LINKEDIN_OAUTH_HOST and parts.path.startswith("/dms-uploads/"):
+        return host
     if host in (policy.LINKEDIN_API_HOST, policy.LINKEDIN_OAUTH_HOST):
         raise HttpError("blocked_host", f"refusing upload URL on {host}")
     if not host.endswith(policy.UPLOAD_HOST_SUFFIXES):

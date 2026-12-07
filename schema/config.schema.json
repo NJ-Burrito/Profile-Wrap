@@ -569,6 +569,10 @@
         "targets_file": {
           "type": "string"
         },
+        "comments_log": {
+          "type": "string",
+          "description": "JSONL log of comments made on other people's posts, shown on the hub's Home; relative to the workspace or absolute. Default published/comments.jsonl."
+        },
         "max_post_age_hours": {
           "type": "integer",
           "minimum": 1

@@ -220,7 +220,26 @@
         h("div", { class: "row" },
           h("a", { href: link("/build") }, t("home.copy.link_build"), " ", arrow()),
           h("a", { href: link("/connect") }, t("home.copy.link_connect"), " ", arrow()))) : null;
-      mount(h("div", { class: "stack" }, tiles, h("div", { class: "grid two" }, nextCard, doc), first));
+      // the server passes only post links it checked (logic.activity); anything else stays text
+      function li(url, text) {
+        return /^https:\/\//.test(url || "") ? h("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, text) : h("span", null, text);
+      }
+      var stateKind = { posted: "ok", queued: "", missed: "bad", failed: "bad" };
+      var week = h("section", { class: "card", "aria-labelledby": "h-wk" },
+        h("div", { class: "card-h" }, h("h2", { id: "h-wk" }, t("home.week.title"))),
+        (d.week_posts || []).length ? h("ul", { class: "items" }, d.week_posts.map(function (p) {
+          return h("li", null, badge(tv("post.", p.state), stateKind[p.state] || ""),
+            h("span", { class: "grow" }, h("span", { class: "name" }, li(p.url, p.title || p.slug)), h("span", { class: "hint" }, when(p.when))));
+        })) : h("p", { class: "muted" }, t("home.week.empty")));
+      var talk = h("section", { class: "card", "aria-labelledby": "h-cmt" },
+        h("div", { class: "card-h" }, h("h2", { id: "h-cmt" }, t("home.comments.title")),
+          badge(t("home.comments.count", { n: (d.comments || []).length }), "")),
+        (d.comments || []).length ? h("ul", { class: "items" }, d.comments.map(function (c) {
+          return h("li", null, h("span", { class: "grow" },
+            h("span", { class: "name" }, li(c.url, c.author || t("home.comments.post")), " · ", h("span", { class: "muted small" }, when(c.at))),
+            h("span", { class: "hint", dir: "auto" }, c.text)));
+        })) : h("p", { class: "muted" }, t("home.comments.empty")));
+      mount(h("div", { class: "stack" }, tiles, h("div", { class: "grid two" }, nextCard, doc), h("div", { class: "grid two" }, week, talk), first));
     }).catch(fail);
   }
 

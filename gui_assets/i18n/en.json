@@ -254,5 +254,6 @@
   "home.comments.empty": "No comments in the log yet.",
   "post.posted": "Posted",
   "post.missed": "Missed",
-  "post.failed": "Failed"
+  "post.failed": "Failed",
+  "board.disk": "The review board needs the server: switch it on to read and approve drafts."
 }

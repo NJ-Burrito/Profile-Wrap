@@ -41,7 +41,7 @@ def write(app: Any) -> Path:
     api: Dict[str, Any] = {}
     for path in READS:
         try:
-            api[path] = app.api_get(path)
+            api[path] = {"running": False, "url": None} if path == "/api/board" else app.api_get(path)
         except Exception:  # one screen without data still opens; it shows its own error
             continue
     strings = {lang: json.loads((assets_dir() / "i18n" / f"{lang}.json").read_text(encoding="utf-8"))

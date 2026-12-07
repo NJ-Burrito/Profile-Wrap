@@ -243,8 +243,16 @@
     }).catch(fail);
   }
 
-  // ---- Board
+  // ---- Board: the review board itself, inside this window (its server is started with this hub as its only frame parent)
   function board() {
+    if (DISK) { mount(h("section", { class: "card" }, h("p", { class: "big" }, t("title.board")), h("p", { class: "muted" }, t("board.disk")))); return; }
+    api("/api/board/start", {}).then(function (s) {
+      if (!s.running || !/^http:\/\/127\.0\.0\.1:\d+\//.test(s.url || "")) throw new Error("board not running");
+      document.body.classList.add("full");
+      mount(h("iframe", { class: "board-frame", src: s.url, title: t("title.board") }));
+    }).catch(function () { boardCard(); });
+  }
+  function boardCard() {
     var chip = h("span");
     var link2 = h("p");
     function show(s) {

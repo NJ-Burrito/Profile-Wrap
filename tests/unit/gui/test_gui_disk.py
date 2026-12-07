@@ -71,3 +71,32 @@ def test_author_falls_back_to_the_name_in_the_post_link():
     assert _author("18 comments", "https://www.linkedin.com/posts/zaid-omary_i-got-activity-1") == "Zaid Omary"
     assert _author(None, "https://www.linkedin.com/posts/raj-uppadhyay-13335329_scalable") == "Raj Uppadhyay"
     assert _author(None, "https://www.linkedin.com/feed/update/x") is None
+
+
+def test_board_may_be_framed_only_by_the_hub_that_started_it():
+    from profile_wrap.board import security
+    strict = dict(security.response_headers())
+    assert "frame-ancestors 'none'" in strict["Content-Security-Policy"] and strict["X-Frame-Options"] == "DENY"
+    hub = dict(security.response_headers("http://127.0.0.1:62031"))
+    assert "frame-ancestors http://127.0.0.1:62031" in hub["Content-Security-Policy"]
+    assert "X-Frame-Options" not in hub
+    for bad in ("*", "http://127.0.0.1:62031 https://evil.example", "https://evil.example", "http://localhost:1", ""):
+        h = dict(security.response_headers(bad))
+        assert "frame-ancestors 'none'" in h["Content-Security-Policy"] and h["X-Frame-Options"] == "DENY", bad
+
+
+def test_hub_board_page_frames_its_own_board_and_disk_copy_has_no_board_address(ws):
+    import urllib.request
+    server = GuiServer(ws).start_background()
+    try:
+        with urllib.request.urlopen(f"{server.url}board?t={server.token}") as r:
+            csp = r.headers["Content-Security-Policy"]
+        board = server.app.board
+        assert board is not None and f"frame-src http://127.0.0.1:{board.port}" in csp
+        assert board.app.frame_parent == f"http://127.0.0.1:{server.port}"
+        with urllib.request.urlopen(f"{server.url}?t={server.token}") as r:
+            assert "frame-src" not in r.headers["Content-Security-Policy"]
+        html = (disk.write(server.app).parent / "board.html").read_text(encoding="utf-8")
+        assert board.app.token not in html and '"/api/board": {"running": false, "url": null}' in html
+    finally:
+        server.shutdown()

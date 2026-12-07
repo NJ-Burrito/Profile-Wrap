@@ -267,3 +267,8 @@ html[dir="rtl"] a:hover .arrow { transform: scaleX(-1) translateX(3px); }
 .host-toggle[data-st="online"] .host-thumb { inset-inline-start: 16px; }
 .host-toggle[aria-busy="true"] { opacity: .7; cursor: progress; }
 @media (prefers-reduced-motion: reduce) { .host-track, .host-thumb { transition: none; } }
+
+/* the review board inside the hub: the frame takes the whole content area */
+body.full .page-head { display: none; }
+body.full main { max-width: none; padding: 14px; }
+.board-frame { display: block; width: 100%; height: calc(100vh - 30px); border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }

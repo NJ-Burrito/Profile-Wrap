@@ -68,6 +68,7 @@ class BoardApp:
         self.decider = Decider(self.store, gate_fn=gate_fn, worker=self.worker, notify_fn=self.notify_fn)
         self.worker.bind(self.decider)
         self.start_worker = start_worker
+        self.frame_parent: Optional[str] = None  # set only by the desktop hub that shows this board inside itself
         self.update_enabled = False   # set by `profile-wrap board` and the desktop app, never by tests
         self._doctor: Optional[Tuple[float, Dict[str, Any]]] = None
         self._horizon: Optional[Tuple[float, Dict[str, Any]]] = None
@@ -252,7 +253,7 @@ def _make_handler(app: BoardApp):
             self.send_response(code)
             self.send_header("Content-Type", ctype)
             self.send_header("Content-Length", str(len(body)))
-            for k, v in security.response_headers():
+            for k, v in security.response_headers(app.frame_parent):
                 self.send_header(k, v)
             for k, v in (extra or {}).items():
                 self.send_header(k, v)

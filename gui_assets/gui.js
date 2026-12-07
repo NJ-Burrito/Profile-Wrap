@@ -2,6 +2,8 @@
 (function () {
   var TOKEN = document.querySelector('meta[name="pw-token"]').content;
   var SCREEN = document.body.dataset.screen;
+  // the hub's copy on disk (data/hub, written by the host switch): reads come from the page, nothing can change
+  var DISK = window.PW_DISK || null;
   var view = document.getElementById("view");
   var statusEl = document.getElementById("status");
 
@@ -44,6 +46,12 @@
     statusEl.className = "status" + (kind ? " " + kind : "");
   }
   function api(path, body) {
+    if (DISK) {
+      var off = new Error("The server is off: switch it on to change anything.");
+      off.code = "host.read_only";
+      if (body !== undefined || !(path in DISK.api)) return Promise.reject(off);
+      return Promise.resolve(JSON.parse(JSON.stringify(DISK.api[path])));
+    }
     var opts = { headers: { "X-PW-Token": TOKEN } };
     if (body !== undefined) {
       opts.method = "POST";
@@ -90,6 +98,7 @@
   // text with a built-in English fallback, for the strings the update banner must keep even before the table loads
   function tf(key, fallback, params) { return has(key) ? t(key, params) : fallback; }
   function loadStrings() {
+    if (DISK) { STR.en = DISK.i18n.en || {}; STR.ar = DISK.i18n.ar || {}; return Promise.resolve(); }
     function get(l) { return fetch("/assets/i18n/" + l + ".json").then(function (r) { return r.json(); }).catch(function () { return {}; }); }
     return Promise.all([get("en"), LANG === "ar" ? get("ar") : Promise.resolve({})]).then(function (r) { STR.en = r[0]; STR.ar = r[1]; });
   }
@@ -120,10 +129,42 @@
   document.addEventListener("keydown", function (e) {
     if (!e.altKey || e.ctrlKey || e.metaKey) return;
     var i = "123456".indexOf(e.key);
-    if (i >= 0) { e.preventDefault(); location.href = paths[i] + "?t=" + encodeURIComponent(TOKEN); }
+    if (i >= 0) { e.preventDefault(); location.href = link(paths[i]); }
   });
   document.getElementById("main").focus();
-  function link(path) { return path + "?t=" + encodeURIComponent(TOKEN); }
+  function link(path) {
+    if (DISK) return path === "/" ? "index.html" : path.slice(1) + ".html";
+    return path + "?t=" + encodeURIComponent(TOKEN);
+  }
+
+  // ---- the host switch (only in the desktop window, where pywebview hands the page its api)
+  // green: the hub is served on 127.0.0.1; press to stop the server and open the copy on disk in this window.
+  // red: the copy on disk; press to start the server and open the served hub in this window.
+  function hostSwitch() {
+    var api_ = window.pywebview && window.pywebview.api;
+    if (!api_ || !api_.toggle || document.getElementById("host")) return;
+    var online = !DISK;
+    var port = online ? Number(location.port) || 0 : 0;
+    var word = h("span", { class: "host-w" }, online ? t("host.on", { port: port }) : t("host.off"));
+    var btn = h("button", { type: "button", id: "host", class: "host-toggle", role: "switch",
+      "aria-checked": online ? "true" : "false", "data-st": online ? "online" : "offline",
+      title: online ? t("host.tip_on") : t("host.tip_off"), "aria-label": t("host.label") },
+      h("span", { class: "host-dot", "aria-hidden": "true" }), word,
+      h("span", { class: "host-track", "aria-hidden": "true" }, h("i", { class: "host-thumb" })));
+    btn.addEventListener("click", function () {
+      btn.disabled = true; btn.setAttribute("aria-busy", "true");
+      btn.dataset.st = online ? "stopping" : "starting";
+      word.textContent = online ? t("host.stopping") : t("host.starting");
+      api_.toggle().catch(function (e) {
+        btn.disabled = false; btn.removeAttribute("aria-busy"); btn.dataset.st = online ? "online" : "offline";
+        word.textContent = online ? t("host.on", { port: port }) : t("host.off");
+        say(t("host.failed", { r: (e && e.message) || "" }), "bad");
+      });
+    });
+    var foot = document.querySelector(".side-foot");
+    foot.insertBefore(btn, foot.firstChild);
+    if (DISK) say(t("host.read_only"), "");
+  }
 
   function when(v) {
     var d = new Date(v);
@@ -493,7 +534,9 @@
     document.getElementById("title").textContent = title;
     document.getElementById("subtitle").textContent = t("sub." + SCREEN);
     document.title = title + " - Profile-Wrap";
-    updateBanner();
+    if (!DISK) updateBanner();
+    hostSwitch();
+    window.addEventListener("pywebviewready", hostSwitch);
     ({ home: home, board: board, providers: providers, build: build, settings: settings, connect: connect })[SCREEN]();
   });
 })();

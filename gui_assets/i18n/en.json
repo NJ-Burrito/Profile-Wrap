@@ -236,5 +236,14 @@
   "upd.run": "Run this in a terminal:",
   "upd.download": "Open the download page",
   "upd.nonotes": "No release notes.",
-  "upd.label": "Update available"
+  "upd.label": "Update available",
+  "host.label": "Local server",
+  "host.on": "Connected :{port}",
+  "host.off": "Offline: copy on disk",
+  "host.starting": "Starting…",
+  "host.stopping": "Stopping…",
+  "host.tip_on": "The hub is served on this computer. Switch off to stop the server and open the copy on disk.",
+  "host.tip_off": "This is the copy on disk, read only. Switch on to start the server and open the live hub.",
+  "host.read_only": "The server is off: switch it on to change anything.",
+  "host.failed": "The switch did not work: {r}"
 }

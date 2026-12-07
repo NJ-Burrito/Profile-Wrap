@@ -254,3 +254,16 @@ html[dir="rtl"] a:hover .arrow { transform: scaleX(-1) translateX(3px); }
   .step .num { width: 32px; height: 32px; font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* host switch (desktop window only): green = served on 127.0.0.1, red = the copy on disk */
+.host-toggle { display: flex; align-items: center; gap: 10px; width: 100%; background: var(--panel-2); color: var(--ink); border: 1px solid var(--line-2); box-shadow: none; padding: 8px 12px; justify-content: flex-start; }
+.host-toggle:hover { background: var(--panel); }
+.host-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--bad); box-shadow: 0 0 0 3px var(--bad-bg); }
+.host-w { flex: 1; text-align: start; font-size: 13.5px; }
+.host-track { flex: none; width: 34px; height: 20px; border-radius: 10px; background: var(--bad); position: relative; transition: background .16s var(--ease); }
+.host-thumb { position: absolute; top: 2px; inset-inline-start: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: inset-inline-start .16s var(--ease); }
+.host-toggle[data-st="online"] .host-dot { background: var(--ok); box-shadow: 0 0 0 3px var(--ok-bg); }
+.host-toggle[data-st="online"] .host-track { background: var(--ok); }
+.host-toggle[data-st="online"] .host-thumb { inset-inline-start: 16px; }
+.host-toggle[aria-busy="true"] { opacity: .7; cursor: progress; }
+@media (prefers-reduced-motion: reduce) { .host-track, .host-thumb { transition: none; } }

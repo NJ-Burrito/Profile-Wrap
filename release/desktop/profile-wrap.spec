@@ -38,4 +38,14 @@ exe = EXE(
     console=True,   # keeps --selftest output visible; the GUI window is separate
     upx=False,
 )
-coll = COLLECT(exe, a.binaries, a.datas, name="Profile-Wrap", upx=False)
+# The one the shortcut opens: the same app with no console window behind it.
+app_exe = EXE(
+    pyz,
+    a.scripts,
+    [],
+    exclude_binaries=True,
+    name="Profile-Wrap-App",
+    console=False,
+    upx=False,
+)
+coll = COLLECT(exe, app_exe, a.binaries, a.datas, name="Profile-Wrap", upx=False)

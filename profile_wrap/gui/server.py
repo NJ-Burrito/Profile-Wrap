@@ -158,6 +158,7 @@ class GuiApp:
                 try:
                     self.board = BoardServer(self.ws, port=0)
                     self.board.app.update_enabled = self.update_enabled
+                    self.board.app.frame_parent = f"http://127.0.0.1:{self.port}"  # this hub only
                     self.board.start_background()
                 except ValueError as exc:
                     raise GuiError(str(exc), 409) from None
@@ -315,7 +316,7 @@ def _make_handler(app: GuiApp):
             self.send_header("Cache-Control", "no-store")
             self.send_header("Connection", "close")
             self.close_connection = True
-            self.send_header("Content-Security-Policy", CSP)
+            self.send_header("Content-Security-Policy", (extra or {}).pop("Content-Security-Policy", CSP))
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Referrer-Policy", "no-referrer")
             self.send_header("Cross-Origin-Resource-Policy", "same-origin")
@@ -389,7 +390,14 @@ def _make_handler(app: GuiApp):
             if not token_ok(supplied, app.token):
                 return self.send_bytes(403, b"Open Profile-Wrap from the app: this page needs its launch token.",
                                        "text/plain; charset=utf-8")
-            self.send_bytes(200, app.page(screen), "text/html; charset=utf-8")
+            extra = None
+            if screen == "board":  # the board shows inside this page: start it first, so the frame origin is exact
+                try:
+                    origin = urlsplit(app.start_board()["url"])
+                    extra = {"Content-Security-Policy": f"{CSP}; frame-src http://127.0.0.1:{origin.port}"}
+                except GuiError:
+                    extra = None  # no workspace config: the screen explains it, nothing to frame
+            self.send_bytes(200, app.page(screen), "text/html; charset=utf-8", extra)
 
         def do_POST(self) -> None:
             if not self._host_ok():

@@ -63,6 +63,11 @@ def main() -> int:
     if not exe.is_file():
         print(f"build: {exe} missing", file=sys.stderr)
         return 1
+    missing = [r for r in ("profile_wrap/board/app/index.html", "gui_assets/index.html")
+               if not list(app.rglob(r.split("/")[-1])) or not any(p.as_posix().endswith(r) for p in app.rglob("*"))]
+    if missing:
+        print(f"build: the bundle lacks {', '.join(missing)}", file=sys.stderr)
+        return 1
     if not args.skip_selftest:
         r = subprocess.run([str(exe), "--selftest"], timeout=300)
         if r.returncode != 0:

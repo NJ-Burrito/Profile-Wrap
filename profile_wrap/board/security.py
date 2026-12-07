@@ -124,12 +124,22 @@ def _confined(directory: Path, name: str, ctype: str) -> Optional[Tuple[Path, st
     return Path(os.path.realpath(str(path))), ctype
 
 
-def response_headers() -> Iterable[Tuple[str, str]]:
-    return (
+FRAME_PARENT_RE = re.compile(r"^http://127\.0\.0\.1:[1-9][0-9]{0,4}$")
+
+
+def response_headers(frame_parent: Optional[str] = None) -> Iterable[Tuple[str, str]]:
+    """The board's headers. Framing is refused, except by ONE loopback origin: the desktop hub that started
+    this board (frame_parent, e.g. http://127.0.0.1:62031). X-Frame-Options has no one-origin form, so it is
+    left out only then; anything else that is not such an origin keeps 'none' + DENY."""
+    embedded = isinstance(frame_parent, str) and bool(FRAME_PARENT_RE.match(frame_parent))
+    headers = [
         ("X-Content-Type-Options", "nosniff"),
-        ("Content-Security-Policy", CSP),
+        ("Content-Security-Policy",
+         CSP.replace("frame-ancestors 'none'", f"frame-ancestors {frame_parent}") if embedded else CSP),
         ("Referrer-Policy", "no-referrer"),
-        ("X-Frame-Options", "DENY"),
         ("Cross-Origin-Resource-Policy", "same-origin"),
         ("Cache-Control", "no-store"),
-    )
+    ]
+    if not embedded:
+        headers.insert(3, ("X-Frame-Options", "DENY"))
+    return tuple(headers)

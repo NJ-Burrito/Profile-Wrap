@@ -92,7 +92,69 @@ def home(ws: Path, cfg: Dict[str, Any], doctor: Dict[str, Any], version: str) ->
             "posting_mode": cfg.get("posting", {}).get("mode"), "paused": limits.pause_flags(ws),
             "ui_language": i18n.normalize(cfg.get("board", {}).get("ui_language", "en")),
             "provider": chosen.get("provider"), "model": chosen.get("model"),
-            "next_post": next_post(ws), "doctor": doctor}
+            "next_post": next_post(ws), "doctor": doctor, **activity(ws, cfg)}
+
+
+def _jsonl(path: Path) -> List[Dict[str, Any]]:
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return []
+    rows = []
+    for line in lines:
+        try:
+            row = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(row, dict):
+            rows.append(row)
+    return rows
+
+
+POST_URL = re.compile(r"^https://www\.linkedin\.com/[\w\-./%?=&:]+$")
+
+
+def _post_url(url: Any) -> Optional[str]:
+    """A link the page may show: an https URL on www.linkedin.com, nothing else (the logs are written by scripts)."""
+    return url if isinstance(url, str) and POST_URL.match(url) else None
+
+
+def _author(name: Any, url: Any) -> Optional[str]:
+    """The logged author, or the name in the post link (/posts/<first-last>_...) when the log has none or a count."""
+    if isinstance(name, str) and name.strip() and not re.fullmatch(r"\d+ comments?", name.strip()):
+        return name.strip()
+    m = re.search(r"/posts/([a-z\-]+?)(?:-[0-9a-f]{6,}|-\d+)?_", url or "")
+    return " ".join(w.capitalize() for w in m.group(1).split("-") if w) if m else None
+
+
+def activity(ws: Path, cfg: Dict[str, Any], now: Optional[_dt.datetime] = None,
+             days: int = 7, max_comments: int = 12) -> Dict[str, Any]:
+    """This week's posts (drafts with a slot within +-days, posted or not, with the live link) and the latest comments."""
+    now = now or _dt.datetime.now(_dt.timezone.utc)
+    live = {e.get("slug"): e for e in _jsonl(ws / "published" / "ledger.jsonl") if e.get("state") == "posted"}
+    posts = []
+    drafts = ws / "drafts"
+    for d in sorted(drafts.iterdir()) if drafts.is_dir() else []:
+        meta = _read(d / "meta.json") if d.is_dir() else None
+        if not isinstance(meta, dict) or not meta.get("scheduled_at"):
+            continue
+        try:
+            when = _dt.datetime.fromisoformat(str(meta["scheduled_at"]))
+        except ValueError:
+            continue
+        when = when if when.tzinfo else when.replace(tzinfo=_dt.timezone.utc)
+        if abs((when - now).days) > days:
+            continue
+        row = live.get(meta.get("slug"))
+        posts.append({"slug": meta.get("slug"), "title": meta.get("title"), "when": meta["scheduled_at"],
+                      "state": "posted" if row else meta.get("status"), "url": _post_url((row or {}).get("url"))})
+    posts.sort(key=lambda p: p["when"])
+    log = cfg.get("engagement", {}).get("comments_log") or "published/comments.jsonl"
+    log_path = Path(log) if Path(log).is_absolute() else ws / log
+    comments = [{"at": c.get("at"), "author": _author(c.get("author"), c.get("url")), "url": _post_url(c.get("url")), "text": c.get("text")}
+                for c in _jsonl(log_path) if c.get("at") and c.get("text")]
+    comments.sort(key=lambda c: str(c["at"]), reverse=True)
+    return {"week_posts": posts, "comments": comments[:max_comments]}
 
 
 # ------------------------------------------------------------------ providers

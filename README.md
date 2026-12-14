@@ -36,13 +36,23 @@ Or [download the desktop app](https://github.com/NJ-Burrito/Profile-Wrap/release
 
 ---
 
-[![CI](https://github.com/NJ-Burrito/Profile-Wrap/actions/workflows/ci.yml/badge.svg)](https://github.com/NJ-Burrito/Profile-Wrap/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey.svg)](docs/PLATFORMS.md)
-[![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-d97757.svg)](.claude-plugin/plugin.json)
-[![Arabic and English](https://img.shields.io/badge/Arabic%20%2B%20English-first--class-0d9488.svg)](docs/GATES.md)
-[![Stars](https://img.shields.io/github/stars/NJ-Burrito/Profile-Wrap?style=social)](https://github.com/NJ-Burrito/Profile-Wrap/stargazers)
-[![Website](https://img.shields.io/badge/Website-nj--burrito.github.io-B4491F)](https://nj-burrito.github.io/Profile-Wrap/)
+<p align="center">
+  <a href="https://nj-burrito.github.io/Profile-Wrap/"><img src="https://img.shields.io/badge/website-nj--burrito.github.io%2FProfile--Wrap-B4491F?labelColor=141C31" alt="website: nj-burrito.github.io/Profile-Wrap"></a>
+  <a href="https://github.com/NJ-Burrito/Profile-Wrap/actions/workflows/ci.yml"><img src="https://github.com/NJ-Burrito/Profile-Wrap/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-B4491F?labelColor=141C31" alt="license: MIT"></a>
+  <a href=".claude-plugin/plugin.json"><img src="https://img.shields.io/badge/Claude%20Code-plugin-B4491F?labelColor=141C31" alt="Claude Code: plugin"></a>
+</p>
+
+<details>
+<summary>🏷️ More badges</summary>
+
+<p align="center">
+  <a href="docs/PLATFORMS.md"><img src="https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux-B4491F?labelColor=141C31" alt="platforms: Windows | macOS | Linux"></a>
+  <a href="docs/GATES.md"><img src="https://img.shields.io/badge/Arabic%20%2B%20English-first--class-B4491F?labelColor=141C31" alt="Arabic + English: first-class"></a>
+  <a href="https://github.com/NJ-Burrito/Profile-Wrap/stargazers"><img src="https://img.shields.io/github/stars/NJ-Burrito/Profile-Wrap?style=social" alt="Stars"></a>
+</p>
+
+</details>
 
 **Profile-Wrap is a free, open-source LinkedIn post manager and scheduler, made by [Nader Alzghoul](https://nj-burrito.github.io/) (NJ-Burrito).**
 It plans your week of posts, writes them in your voice and checks each one.

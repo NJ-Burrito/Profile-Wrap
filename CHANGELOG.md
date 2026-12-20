@@ -3,6 +3,23 @@
 All notable changes to Profile-Wrap. The format follows [Keep a Changelog](https://keepachangelog.com/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Windows: the desktop app has an icon in the notification area (the "hidden icons" next to the clock). Closing the window hides it there, a click brings it back, and Quit in its menu stops the app. Opening the app again shows the window that is already open instead of starting a second one. No new dependency.
+- Home and an empty Build get a **Plan this week** button (the function behind `profile-wrap calendar fill`, one week). It adds open days only, needs no model or key, adds nothing twice, and says plainly when time zone data is missing. The days stay placeholders until each has a topic.
+- The decision card shows **Will post: <time>** or **NOT SCHEDULED**, and Allow on a draft with no time needs a second press, like Reject. The decision buttons stay on screen (sticky) and Allow is darker for readable contrast.
+- Notices honour `schedule.notify_ttl_hours` and have a **Dismiss** button.
+- Metrics shows the weekly numbers written by `profile-wrap track week`, with "not measured" kept as it is; one ledger row per post.
+- Gate: a new warning, `gate.hook_label` (`warn` or `off`), when the first line is an emoji and 2 to 6 words with no sentence ending, so it reads like a feature label.
+
+### Changed
+
+- Build lists only days that can still take a draft, and disables Generate for formats that need media, with the reason in view before the click.
+- The review board hides its own language select inside the hub and follows the hub's language.
+- The Metrics empty text no longer names a command that does not exist.
+
 ## [0.6.1] - 2026-12-03
 
 ### Added

@@ -197,7 +197,28 @@ def scan_text(surface: str, text: str, ctx: TextContext, *, is_caption: bool = F
     return out
 
 
-def hook_findings(caption: str, hook_max: int, hook_target: int, style: str = "") -> list[dict]:
+_EMOJI_GLUE = {"\ufe0f", "\u200d", "\u20e3"}  # variation selector, joiner, keycap: part of an emoji cluster
+_SENTENCE_END = ".!?\u061f:"
+LABEL_HOOK_MESSAGE = ("This opening reads like a feature label. "
+                      "Give the reader a person, a problem or a moment.")
+
+
+def _label_like(hook: str) -> bool:
+    """An emoji, then 2 to 6 words that do not end like a sentence: a label, not an opening."""
+    if not hook or not _is_emoji(hook[0]):
+        return False
+    rest = hook.lstrip()
+    while rest and (_is_emoji(rest[0]) or rest[0] in _EMOJI_GLUE or rest[0].isspace()):
+        rest = rest[1:]
+    tail = rest.rstrip()
+    while tail and (_is_emoji(tail[-1]) or tail[-1] in _EMOJI_GLUE):
+        tail = tail[:-1].rstrip()
+    words = [w for w in tail.split() if re.search(r"\w", w)]
+    return 2 <= len(words) <= 6 and tail[-1:] not in tuple(_SENTENCE_END)
+
+
+def hook_findings(caption: str, hook_max: int, hook_target: int, style: str = "",
+                  hook_label: str = "warn") -> list[dict]:
     out = []
     hook = first_line(caption)
     if not caption.strip():
@@ -212,4 +233,6 @@ def hook_findings(caption: str, hook_max: int, hook_target: int, style: str = ""
     if style == "adhd_emoji" and hook and not _is_emoji(hook[0]):
         out.append(finding("hook", WARN, "adhd_emoji preset: the hook line should start with an emoji",
                            surface="caption", token=hook[:10]))
+    if hook_label != "off" and _label_like(hook):  # a hook starts with an emoji here, so it never meets the adhd_emoji warning
+        out.append(finding("hook", WARN, LABEL_HOOK_MESSAGE, surface="caption", token=hook[:40]))
     return out

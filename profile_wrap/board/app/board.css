@@ -164,15 +164,19 @@ ul.plain ul.plain { margin: 6px 0 2px; }
 .card .sub[dir], .card ul.plain li.sub { font-size: 13px; }
 
 /* the decision card sits on navy, like the top bar */
-.decision { background: linear-gradient(180deg, var(--navy), var(--navy-2)); color: var(--on-dark); border-color: transparent; box-shadow: var(--shadow-lift); }
+.decision { background: linear-gradient(180deg, var(--navy), var(--navy-2)); color: var(--on-dark); border-color: transparent; box-shadow: var(--shadow-lift);
+  position: sticky; inset-block-end: 10px; z-index: 4; }  /* the buttons stay on screen while the post is read; at the end of the page the card is in its own place */
+.decision .will-post { margin: 0 0 12px; font-weight: 600; overflow-wrap: anywhere; }
+.decision .will-post.none { color: #f0c15a; letter-spacing: .03em; }
 .decision h3::before { background: var(--mustard); }
 .decision .sub { color: var(--on-dark-2); }
 .decision textarea { background: rgba(251, 246, 232, .08); border-color: rgba(251, 246, 232, .24); color: var(--on-dark); margin-block-end: 14px; }
 .decision textarea::placeholder { color: var(--on-dark-2); opacity: .9; }
 .decision .btn { background: rgba(251, 246, 232, .1); border-color: rgba(251, 246, 232, .3); color: var(--on-dark); }
 .decision .btn:hover:not(:disabled) { background: rgba(251, 246, 232, .18); }
-.decision .btn.allow { background: #3a978c; border-color: #3a978c; color: #fff; box-shadow: 0 1px 0 rgba(255, 255, 255, .25) inset, 0 2px 0 var(--teal-2); }
-.decision .btn.allow:hover:not(:disabled) { background: #46a69a; }
+.decision .btn.allow { background: var(--teal); border-color: var(--teal); color: #fff; box-shadow: 0 1px 0 rgba(255, 255, 255, .25) inset, 0 2px 0 var(--teal-2); }
+.decision .btn.allow:hover:not(:disabled) { background: var(--teal-2); border-color: var(--teal-2); }
+.decision .btn.allow.on { background: var(--mustard); border-color: var(--mustard); color: var(--ink); }
 .decision .btn.danger { border-color: #ff9a8c; color: #ffc3ba; background: transparent; }
 .decision .btn.danger.on { background: #d8412a; border-color: #d8412a; color: #fff; }
 
@@ -229,6 +233,8 @@ td { font-variant-numeric: tabular-nums; }
 .stat { background: var(--tint); border: 1px solid var(--line); border-radius: var(--radius-s); padding: 12px 14px; display: grid; gap: 2px; min-width: 0; }
 .stat b { font-family: var(--f-display); font-weight: 400; font-size: 26px; line-height: 1.15; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .stat span { color: var(--muted); font-size: 12.5px; overflow-wrap: anywhere; }
+.stat.none b { font-size: 15px; color: var(--muted); }  /* "not measured" is a note, not a number */
+.card > div > .sub + .stats { margin-block-start: 10px; }
 .kill { border-color: rgba(168, 50, 26, .35); background: linear-gradient(180deg, var(--bad-bg), var(--panel) 70%); }
 .kill h3::before { background: var(--bad); }
 .pause-big {
@@ -269,6 +275,9 @@ td { font-variant-numeric: tabular-nums; }
   main { padding: 16px 14px 64px; }
   #banners { padding: 0 14px; }
   .card { padding: 15px 16px; }
+  .decision textarea { min-height: 52px; margin-block-end: 10px; }
+  .decision { padding: 12px 14px; inset-block-end: 6px; }
+  .decision h3 { margin-block-end: 6px; }
   .list { max-height: 52vh; }
   .caption { font-size: 15.5px; }
   .reactions { font-size: 12.5px; }

@@ -7,7 +7,9 @@ import webbrowser
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-from .. import policy
+from .. import config as config_mod
+from .. import i18n, policy
+from . import tray
 from .server import GuiServer
 
 
@@ -58,20 +60,36 @@ def _start(ws: Path) -> GuiServer:
     return server
 
 
+def _language(ws: Path) -> str:
+    try:
+        return i18n.normalize(config_mod.load(ws).get("board", {}).get("ui_language", "en"))
+    except (config_mod.ConfigError, OSError, ValueError):
+        return "en"
+
+
 def run(ws: Path, *, force_browser: bool = False) -> int:
+    resident = tray.Resident(ws) if tray.supported() and not force_browser and have_webview() else None
+    if resident is not None and not resident.claim():
+        print("Profile-Wrap is already open for this workspace; showing its window.", flush=True)
+        return policy.EXIT_OK
     try:
         server = _start(ws)
     except (OSError, ValueError) as exc:
+        if resident is not None:
+            resident.release()
         print(f"profile-wrap gui: could not start the local server: {exc}", file=sys.stderr)
         return policy.EXIT_FAIL
     switch = HostSwitch(ws, server)
     try:
         if not force_browser and have_webview():
             import webview
-            print(f"Profile-Wrap app on {server.url} (close the window to stop it)", flush=True)
+            how = "closing the window hides it next to the clock; right-click its icon to quit" if resident else "close the window to stop it"
+            print(f"Profile-Wrap app on {server.url} ({how})", flush=True)
             try:
                 switch._window = webview.create_window("Profile-Wrap", server.launch_url, width=1180, height=800,
                                                        min_size=(760, 560), js_api=switch)
+                if resident is not None:
+                    tray.Tray(switch._window, resident, server.app.quit, tray.labels(_language(ws))).attach()
                 webview.start()
                 return policy.EXIT_OK
             except Exception as exc:  # no WebView2 / WebKitGTK: fall back to the browser
@@ -91,3 +109,5 @@ def run(ws: Path, *, force_browser: bool = False) -> int:
         return policy.EXIT_OK
     finally:
         switch.close()
+        if resident is not None:
+            resident.release()

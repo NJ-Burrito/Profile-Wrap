@@ -3,10 +3,13 @@
 (function () {
   const TOKEN = document.querySelector('meta[name="profile-wrap-token"]').content;
   const TABS = ["posts", "comments", "connect", "profile", "metrics", "settings"];
+  // Inside the desktop hub the hub owns the language: this page follows the config and shows no language select.
+  const FRAMED = window.self !== window.top;
+  const DISMISS_KEY = "profile_wrapDismissedAt";
   const S = {
-    tab: location.hash.slice(1) || "posts", lang: localStorage.getItem("profile_wrapLang") || "", strings: {}, fallback: {},
+    tab: location.hash.slice(1) || "posts", lang: FRAMED ? "" : localStorage.getItem("profile_wrapLang") || "", strings: {}, fallback: {},
     state: null, etag: null, filter: "all", slug: null, detail: null, detailKey: "", data: {}, notes: {},
-    stale: false, offline: false, rejectArmed: null, busy: new Set(),
+    stale: false, offline: false, rejectArmed: null, allowArmed: null, busy: new Set(),
   };
   if (!TABS.includes(S.tab)) S.tab = "posts";
 
@@ -111,6 +114,17 @@
       h("button", { class: "btn", onclick: () => dismiss("skip") }, t("update.skip")),
       h("button", { class: "btn", onclick: () => dismiss("later") }, t("update.later")), news, how);
   }
+  // The newest notice that is younger than schedule.notify_ttl_hours and newer than the last one dismissed.
+  function liveNotice() {
+    const ttl = ((S.state && S.state.notify_ttl_hours) || 12) * 3600000;
+    let gone = S.dismissedAt || "";
+    try { gone = localStorage.getItem(DISMISS_KEY) || gone; } catch (e) { /* storage blocked: the session copy stays */ }
+    const goneAt = Date.parse(gone);
+    return ((S.state && S.state.notifications) || []).find((n) => {
+      const at = Date.parse(n.at);
+      return !isNaN(at) && Date.now() - at <= ttl && !(goneAt && at <= goneAt);
+    });
+  }
   function renderBanners() {
     const box = document.getElementById("banners");
     const items = [];
@@ -123,7 +137,9 @@
     const tk = S.data.settings && S.data.settings.token;
     if (tk && (tk.status === "warn" || tk.status === "fail")) items.push(h("div", { class: "banner " + (tk.status === "fail" ? "bad" : "warn") }, t("banner.token", { detail: tk.detail }), tk.hint ? h("code", { text: tk.hint }) : null));
     if (S.update && S.update.notify && !S.updateHidden) items.push(updateBanner(S.update));
-    for (const n of (S.state && S.state.notifications || []).slice(0, 1)) items.push(h("div", { class: "banner" }, h("strong", { text: n.title }), " ", n.message));
+    const n = liveNotice();
+    if (n) items.push(h("div", { class: "banner" }, h("strong", { text: n.title }), " ", n.message,
+      h("button", { class: "btn", "aria-label": t("notif.dismiss.for", { title: n.title }), onclick: () => { try { localStorage.setItem(DISMISS_KEY, n.at); } catch (e) { S.dismissedAt = n.at; } renderBanners(); } }, t("notif.dismiss"))));
     box.replaceChildren(...items);
     const live = document.getElementById("live");
     live.textContent = S.offline ? t("live.offline") : t("live.on");
@@ -148,7 +164,7 @@
     return h("div", { class: "split" }, h("div", { class: "side" }, chips, list), h("div", { id: "detail" }, detailView()));
   }
   async function openPost(slug) {
-    S.slug = slug; S.rejectArmed = null; S.detail = null; S.detailKey = "";
+    S.slug = slug; S.rejectArmed = null; S.allowArmed = null; S.detail = null; S.detailKey = "";
     render();
     await loadDetail();
     const box = document.getElementById("detail");
@@ -204,12 +220,18 @@
     if (d.read_only) return h("section", { class: "card" }, h("div", { class: "sub", text: t("actions.readonly", { status: t("status." + d.status) }) }));
     const note = h("textarea", { "aria-label": t("actions.note"), placeholder: t("actions.note.ph"), value: S.notes[d.slug] || "", oninput: (e) => { S.notes[d.slug] = e.target.value; } });
     const armed = S.rejectArmed === d.slug;
-    const allow = h("button", { class: "btn allow", disabled: !d.can.allow || S.busy.has("allow"), title: d.can.allow ? "" : t("actions.allow.no", { status: t("status." + d.status) }), onclick: () => act(d, "allow") }, t("actions.allow"));
-    const reject = h("button", { class: "btn danger" + (armed ? " on" : ""), disabled: !d.can.reject, onclick: () => { if (!armed) { S.rejectArmed = d.slug; refreshDetailBox(); } else act(d, "reject"); } }, armed ? t("actions.reject.confirm") : t("actions.reject"));
+    const unscheduled = !d.scheduled_at;  // without a time nothing will post: Allow needs a second press, like Reject
+    const allowArmed = unscheduled && S.allowArmed === d.slug;
+    const allow = h("button", { class: "btn allow" + (allowArmed ? " on" : ""), disabled: !d.can.allow || S.busy.has("allow"), title: d.can.allow ? "" : t("actions.allow.no", { status: t("status." + d.status) }),
+      onclick: () => { if (unscheduled && !allowArmed) { S.allowArmed = d.slug; S.rejectArmed = null; refreshDetailBox(); } else act(d, "allow"); } }, allowArmed ? t("actions.allow.confirm") : t("actions.allow"));
+    const reject = h("button", { class: "btn danger" + (armed ? " on" : ""), disabled: !d.can.reject, onclick: () => { if (!armed) { S.rejectArmed = d.slug; S.allowArmed = null; refreshDetailBox(); } else act(d, "reject"); } }, armed ? t("actions.reject.confirm") : t("actions.reject"));
     const improve = h("button", { class: "btn", disabled: !d.can.improve || !state_worker(), title: state_worker() ? "" : t("actions.improve.noworker"), onclick: () => act(d, "improve") }, t("actions.improve"));
     const posted = d.can_mark_posted ? h("button", { class: "btn", disabled: S.busy.has("posted"), title: t("actions.posted.hint"), onclick: () => markPosted(d) }, t("actions.posted")) : null;
-    return h("section", { class: "card decision" }, h("h3", { text: t("actions.title") }), note, h("div", { class: "actions" }, allow, reject, improve, posted),
-      armed ? h("div", { class: "sub", text: t("actions.reject.hint") }) : null);
+    return h("section", { class: "card decision" }, h("h3", { text: t("actions.title") }),
+      h("p", { class: "will-post" + (unscheduled ? " none" : "") }, unscheduled ? t("actions.unscheduled") : t("actions.willpost", { time: when(d.scheduled_at) })),
+      note, h("div", { class: "actions" }, allow, reject, improve, posted),
+      armed ? h("div", { class: "sub", text: t("actions.reject.hint") }) : null,
+      allowArmed ? h("div", { class: "sub", text: t("actions.allow.hint") }) : null);
   }
   function state_worker() { return !(S.state && S.state.worker === false); }
   function refreshDetailBox() { const box = document.getElementById("detail"); if (box) box.replaceChildren(detailView()); }
@@ -219,6 +241,7 @@
     S.busy.add(action);
     const r = await post("/api/decision", { slug: d.slug, action, note, confirm: action === "reject" }, "msg." + action);
     S.busy.delete(action);
+    S.allowArmed = null;
     if (r.code === 200) { delete S.notes[d.slug]; S.rejectArmed = null; }
     if (r.code === 422 && r.body.fails) toast(r.body.fails[0]);
     await loadDetail(); refreshDetailBox();
@@ -276,9 +299,13 @@
     if (!m) return h("div", { class: "empty" }, t("loading"));
     const snap = m.snapshots.length ? m.snapshots[m.snapshots.length - 1] : null;
     const nums = snap ? Object.entries(snap).filter(([, v]) => typeof v === "number" || typeof v === "string") : [];
+    const wk = (m.weekly || [])[0];
+    const stat = (label, v) => h("div", { class: "stat" + (v === null || v === undefined ? " none" : "") }, h("b", { text: v === null || v === undefined ? t("metrics.notmeasured") : String(v) }), h("span", { text: label }));
+    const weekly = wk ? h("div", {}, h("div", { class: "sub", text: t("metrics.week", { week: wk.week, start: wk.start, end: wk.end }) + " · " + t("metrics.week.posts", { n: wk.posts, m: wk.measured_posts }) }),
+      h("div", { class: "stats" }, stat(t("metrics.stat.reactions"), wk.reactions), stat(t("metrics.stat.comments"), wk.comments), stat(t("metrics.stat.impressions"), wk.impressions))) : null;
     return h("div", { class: "grid2" },
       h("section", { class: "card" }, h("h3", { text: t("metrics.queue") }), m.queued.length ? h("ul", { class: "plain" }, m.queued.map((q) => h("li", { text: when(q.scheduled_at) + " · " + q.title }))) : h("div", { class: "sub", text: t("metrics.queue.none") })),
-      h("section", { class: "card" }, h("h3", { text: t("metrics.latest") }), nums.length ? h("div", { class: "stats" }, nums.map(([k, v]) => h("div", { class: "stat" + (k === "at" ? " wide" : "") }, h("b", { text: k === "at" ? when(v) : String(v) }), h("span", { text: k })))) : h("div", { class: "sub", text: t("metrics.none") }),
+      h("section", { class: "card" }, h("h3", { text: t("metrics.latest") }), weekly, nums.length ? h("div", { class: "stats" }, nums.map(([k, v]) => h("div", { class: "stat" + (k === "at" ? " wide" : "") }, h("b", { text: k === "at" ? when(v) : String(v) }), h("span", { text: k })))) : (wk ? null : h("div", { class: "sub", text: t("metrics.none") })),
         h("div", { class: "sub", text: t("metrics.comments", { n: m.comments_total }) })),
       h("section", { class: "card wide" }, h("h3", { text: t("metrics.posted") }), m.posts.length ? h("table", {}, h("tr", {}, [t("metrics.col.title"), t("metrics.col.state"), t("metrics.col.when"), ""].map((x) => h("th", { text: x }))),
         m.posts.slice().reverse().map((p) => h("tr", {}, h("td", { text: p.title || p.slug }), h("td", { text: p.state || "" }), h("td", { text: when(p.posted_at) }), h("td", {}, link(p.url, t("open")))))) : h("div", { class: "sub", text: t("metrics.posted.none") })));
@@ -330,6 +357,7 @@
     let lang = S.lang;
     if (!lang) { const r = await api("/api/state"); S.state = r.body; S.etag = r.etag; lang = (r.body && r.body.ui_language) || "en"; }
     await loadStrings(lang === "ar" ? "ar" : "en");
+    if (FRAMED) document.querySelectorAll("#lang, label[for=lang]").forEach((el) => { el.hidden = true; });
     document.getElementById("lang").addEventListener("change", async (e) => { localStorage.setItem("profile_wrapLang", e.target.value); await loadStrings(e.target.value); render(); });
     window.addEventListener("hashchange", () => { const id = location.hash.slice(1); if (TABS.includes(id) && id !== S.tab) { S.tab = id; render(); enter(document.getElementById("view")); loadTab(); } });
     await refresh(true);

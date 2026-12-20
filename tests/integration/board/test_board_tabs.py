@@ -170,6 +170,44 @@ def test_metrics_tab_reads_the_ledger_and_the_queue(board, ws):
     assert m["snapshots"][0]["followers"] == 120
 
 
+def test_metrics_keep_the_last_ledger_row_per_post(board, ws):
+    srv, c = board
+    (ws / "published").mkdir()
+    rows = [{"slug": "a", "state": "pending", "idempotency_key": f"k{i}"} for i in range(3)]
+    rows += [{"slug": "a", "state": "failed", "idempotency_key": "k9"},
+             {"slug": "b", "state": "pending", "idempotency_key": "b1"},
+             {"slug": "b", "state": "posted", "idempotency_key": "b2", "url": LI + "feed/update/2"}]
+    (ws / "published" / "ledger.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    m = c.get_json("/api/metrics")[1]
+    assert [(p["slug"], p["state"]) for p in m["posts"]] == [("a", "failed"), ("b", "posted")]
+
+
+def test_metrics_show_the_weekly_numbers_and_keep_not_measured_as_none(board, ws):
+    srv, c = board
+    assert c.get_json("/api/metrics")[1]["weekly"] == []
+    folder = ws / "metrics" / "weekly"
+    folder.mkdir(parents=True)
+    week = {"week": "2026-W10", "start": "2026-03-02", "end": "2026-03-08",
+            "totals": {"posts": 3, "measured_posts": 0, "reactions": {"sum": None}, "comments": {"sum": 4},
+                       "impressions": {"sum": None}}}
+    (folder / "2026-W10.json").write_text(json.dumps(week), encoding="utf-8")
+    (folder / "2026-W09.json").write_text(json.dumps({**week, "week": "2026-W09"}), encoding="utf-8")
+    (folder / "2026-W11.json").write_text("{not json", encoding="utf-8")  # a broken file is skipped, not a 500
+    got = c.get_json("/api/metrics")[1]["weekly"]
+    assert [w["week"] for w in got] == ["2026-W10", "2026-W09"]
+    assert got[0]["posts"] == 3 and got[0]["comments"] == 4
+    assert got[0]["reactions"] is None and got[0]["impressions"] is None  # never 0
+
+
+def test_metrics_empty_text_names_a_command_that_exists_and_says_what_this_version_cannot_do():
+    import profile_wrap.board.server as srv_mod
+    for lang in ("en", "ar"):
+        text = json.loads((srv_mod.I18N_DIR / f"{lang}.json").read_text(encoding="utf-8"))["metrics.none"]
+        assert "metrics import" not in text
+    en = json.loads((srv_mod.I18N_DIR / "en.json").read_text(encoding="utf-8"))["metrics.none"]
+    assert "profile-wrap track week" in en and "cannot" in en
+
+
 def test_settings_tab_reports_modes_acks_doctor_pause_and_the_token(board, ws):
     srv, c = board
     code, s = c.get_json("/api/settings")

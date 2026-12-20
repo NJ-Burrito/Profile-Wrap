@@ -871,6 +871,12 @@
             "off"
           ]
         },
+        "hook_label": {
+          "enum": [
+            "warn",
+            "off"
+          ]
+        },
         "volatile_max_age_days": {
           "type": "integer",
           "minimum": 0

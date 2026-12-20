@@ -7,6 +7,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Windows: the desktop app has an icon in the notification area (the "hidden icons" next to the clock). Closing the window hides it there, a click brings it back, and Quit in its menu stops the app. Opening the app again shows the window that is already open instead of starting a second one. No new dependency.
 - Home and an empty Build get a **Plan this week** button (the function behind `profile-wrap calendar fill`, one week). It adds open days only, needs no model or key, adds nothing twice, and says plainly when time zone data is missing. The days stay placeholders until each has a topic.
 - The decision card shows **Will post: <time>** or **NOT SCHEDULED**, and Allow on a draft with no time needs a second press, like Reject. The decision buttons stay on screen (sticky) and Allow is darker for readable contrast.
 - Notices honour `schedule.notify_ttl_hours` and have a **Dismiss** button.

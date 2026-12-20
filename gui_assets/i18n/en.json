@@ -264,5 +264,8 @@
   "post.posted": "Posted",
   "post.missed": "Missed",
   "post.failed": "Failed",
-  "board.disk": "The review board needs the server: switch it on to read and approve drafts."
+  "board.disk": "The review board needs the server: switch it on to read and approve drafts.",
+  "tray.open": "Open Profile-Wrap",
+  "tray.quit": "Quit",
+  "tray.hidden": "Profile-Wrap is still running here. Right-click the icon to quit."
 }

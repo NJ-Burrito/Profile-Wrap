@@ -82,10 +82,11 @@ def _like_button(nodes: List[Node], name: str) -> Node:
         if not LIKE.search(target.name.strip()):
             raise BrowserError(f"{name!r} is not a like button")
     else:  # the first one on the page is the post's; the rest belong to comments
-        target = next((n for n in nodes if n.kind == "Button" and REACTION.match(n.name.strip())), None)  # type: ignore[assignment]
-        if target is None:
+        found = [(n, m.group(1)) for n in nodes if n.kind == "Button" for m in [REACTION.match(n.name.strip())] if m]
+        if not found:
             raise BrowserError("no reaction button on this page")
-        if REACTION.match(target.name.strip()).group(1).strip().lower() != "no reaction":  # type: ignore[union-attr]
+        target, now_is = found[0]
+        if now_is.strip().lower() != "no reaction":
             raise BrowserError("this post is already liked; pressing again would remove the like")
     if target.pressed:
         raise BrowserError("this post is already liked; pressing again would remove the like")

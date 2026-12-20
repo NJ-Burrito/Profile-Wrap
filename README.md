@@ -166,6 +166,8 @@ Stuck? [Step-by-step guide with pictures of what you will see](docs/INSTALL-DESK
 
 ⚠️ LinkedIn's rules restrict automated actions, comments and likes included. It may limit or close your account. This is on by default. [The risk page](docs/TERMS-AND-RISK.md) says what that means and how to switch it off, or just tell your assistant to switch it off.
 
+**The desktop app plans your week.** One button adds the open days, the decision card says when a post goes out, and the app stays next to the clock when you close the window.
+
 ## ✨ New in 0.6
 
 A new look. The rule is the same: nothing posts until you tap Allow.

@@ -9,12 +9,21 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 - `profile-wrap browser` and the `pw-browser` skill (Windows, Chrome or Edge): read the LinkedIn page open in your own browser, and like, comment, reply or post a text draft there after you approve that exact action. **On by default.** LinkedIn's User Agreement bars unauthorized automated methods, comments and likes included, and LinkedIn may limit or close your account: read `docs/TERMS-AND-RISK.md`, or turn it off with `profile-wrap config set browser.enabled false` (reading only: `browser.actions false`).
 - Limits for it: one shared daily cap for comments and replies with the API lane, 10 likes a day, at least 60 seconds between actions, the pause flag, a 24-hour stop on a security check, the gate on every text, and a log row before every press. Other sites, message pages and the message panel are never read. Following, connecting, inviting and messaging have no command.
+- Windows: the desktop app has an icon in the notification area (the "hidden icons" next to the clock). Closing the window hides it there, a click brings it back, and Quit in its menu stops the app. Opening the app again shows the window that is already open instead of starting a second one. No new dependency.
+- Home and an empty Build get a **Plan this week** button (the function behind `profile-wrap calendar fill`, one week). It adds open days only, needs no model or key, adds nothing twice, and says plainly when time zone data is missing. The days stay placeholders until each has a topic.
+- The decision card shows **Will post: <time>** or **NOT SCHEDULED**, and Allow on a draft with no time needs a second press, like Reject. The decision buttons stay on screen (sticky) and Allow is darker for readable contrast.
+- Notices honour `schedule.notify_ttl_hours` and have a **Dismiss** button.
+- Metrics shows the weekly numbers written by `profile-wrap track week`, with "not measured" kept as it is; one ledger row per post.
+- Gate: a new warning, `gate.hook_label` (`warn` or `off`), when the first line is an emoji and 2 to 6 words with no sentence ending, so it reads like a feature label.
 
 ### Changed
 
 - **The promise "official API only, no browser against linkedin.com" no longer holds** and is rewritten on every page that made it (README, site, privacy, terms, compliance, listings, skills).
 - `docs/TERMS-AND-RISK.md` and the compliance contract changed, so earlier typed acknowledgements lapse until you accept the new text.
 - New dependency on Windows: `uiautomation` (Apache-2.0), with `comtypes` (MIT).
+- Build lists only days that can still take a draft, and disables Generate for formats that need media, with the reason in view before the click.
+- The review board hides its own language select inside the hub and follows the hub's language.
+- The Metrics empty text no longer names a command that does not exist.
 
 ## [0.6.1] - 2026-12-03
 

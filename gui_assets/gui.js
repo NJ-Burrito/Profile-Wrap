@@ -80,6 +80,16 @@
   function badge(text, kind) { return h("span", { class: "badge " + (kind || "") }, text); }
   function mount(node) { view.replaceChildren(node); view.setAttribute("aria-busy", "false"); }
   function cmd(text) { return h("code", { class: "cmd", dir: "ltr" }, text); }
+  // "Plan this week": the function behind `calendar fill`. It only adds open days; the answer says so in plain words.
+  function planWeek() {
+    var note = h("p", { class: "muted", role: "status" });
+    var btn = h("button", { type: "button", id: "plan-btn", onclick: function (ev) {
+      busy(ev.target, api("/api/calendar/plan-week", {}).then(function (r) {
+        note.textContent = r.added.length ? t("plan.added", { n: r.added.length, days: r.added.map(function (x) { return x.date; }).join(", ") }) : t("plan.none");
+      }, function (e) { note.textContent = errMsg(e); throw e; })).catch(function () {});  // the refusal stays next to the button, not only in the status line
+    } }, t("plan.button"));
+    return h("div", { class: "plan" }, DISK ? null : h("div", { class: "row" }, btn), DISK ? null : h("p", { class: "muted small" }, t("plan.hint")), note);
+  }
 
   // ---- i18n: the same two JSON files the terminal flows read (gui_assets/i18n/en.json and ar.json)
   var LANG = document.documentElement.lang === "ar" ? "ar" : "en";
@@ -195,7 +205,8 @@
         next ? h("div", null, h("p", { class: "big" }, next.title || next.slug),
           h("p", { class: "row" }, badge(tv("post.", next.state), next.state === "queued" ? "ok" : ""), next.when ? h("span", { class: "muted" }, when(next.when)) : null),
           h("a", { href: link("/build") }, t("home.next.open"), " ", arrow()))
-          : h("div", null, h("p", { class: "big" }, t("home.next.empty")), h("p", { class: "muted" }, t("home.next.empty_hint")), cmd("profile-wrap calendar add")));
+          : h("div", null, h("p", { class: "big" }, t("home.next.empty")), h("p", { class: "muted" }, t("home.next.empty_hint")), cmd("profile-wrap calendar add"),
+            d.open_slots ? h("p", { class: "muted" }, t("plan.open", { n: d.open_slots })) : null, planWeek()));
 
       var failing = sum.fail || 0, warns = sum.warn || 0;
       var doc = h("section", { class: "card", "aria-labelledby": "h-doc" },
@@ -371,7 +382,8 @@
     api("/api/calendar").then(function (d) {
       rows = d.entries;
       if (!rows.length) {
-        mount(h("div", { class: "empty" }, icon("calendar"), h("p", { class: "title" }, t("build.empty")), h("p", { class: "muted" }, t("build.empty_hint")), cmd("profile-wrap calendar add")));
+        mount(h("div", { class: "empty" }, icon("calendar"), h("p", { class: "title" }, t("build.empty")), h("p", { class: "muted" }, t("build.empty_hint")), cmd("profile-wrap calendar add"),
+          d.open_slots ? h("p", { class: "muted" }, t("plan.open", { n: d.open_slots })) : null, planWeek()));
         return;
       }
       rows.forEach(function (r) {
@@ -380,8 +392,18 @@
       var gen = h("button", { type: "button", id: "gen-btn", onclick: function (ev) {
         busy(ev.target, api("/api/build/draft", { slug: current(), overwrite: replace.checked }).then(function (d2) {
           showDraft(d2); return runGate(ev.target);
-        }), t("build.written", { slug: current() })).catch(function () {});
+        }), t("build.written", { slug: current() })).catch(function () {}).then(syncFormat);
       } }, t("build.generate"));
+      // the app drafts text only: say why before the click, in text, not in a tooltip
+      var mediaHint = h("p", { class: "muted small", id: "media-hint", role: "status" });
+      function syncFormat() {
+        var row = rows.filter(function (r) { return r.slug === current(); })[0];
+        var need = !!(row && row.needs_media);
+        gen.disabled = need;
+        if (need) gen.setAttribute("aria-describedby", "media-hint"); else gen.removeAttribute("aria-describedby");
+        mediaHint.textContent = need ? t("build.needs_media") : "";
+      }
+      sel.addEventListener("change", syncFormat);
       var gate = h("button", { type: "button", class: "ghost", id: "gate-btn", onclick: function (ev) {
         out.replaceChildren();
         api("/api/build/text", { slug: current() }).then(showDraft).then(function () { return runGate(ev.target); }).catch(function (e) { say(e.message, "bad"); });
@@ -391,9 +413,10 @@
           h("div", { class: "pick" },
             h("div", { class: "field wide" }, h("label", { for: "day" }, t("build.day"), sel),
               h("label", { class: "inline", for: "replace" }, replace, t("build.replace"))),
-            h("div", { class: "row" }, gen, gate)),
+            h("div", { class: "row" }, gen, gate), mediaHint),
           h("p", { class: "muted small" }, t("build.note"))),
         out));
+      syncFormat();
     }).catch(fail);
   }
 

@@ -64,10 +64,10 @@ class WindowsDriver:
         if len(hits) != 1:
             raise BrowserError(f"{len(hits)} browser windows have a front tab titled like {title!r}; "
                                "put the LinkedIn tab in front, or give more of its title")
-        self.w = hits[0]
+        self.w: Any = hits[0]
 
     def _page(self) -> Any:
-        front = None
+        front: Any = None
         try:
             for i in range(40):
                 try:
@@ -79,13 +79,13 @@ class WindowsDriver:
                     if i == 3:  # a window that was never on screen has drawn nothing yet
                         self._wait_for_idle()
                         front = self.a.GetForegroundControl()
-                        self.w.SetActive()  # type: ignore[attr-defined]
+                        self.w.SetActive()
                 except self.COMError:
                     pass
                 time.sleep(.3)
         finally:
             if front:
-                front.SetActive()  # type: ignore[attr-defined]
+                front.SetActive()
         raise BrowserError("the page gave nothing to read; click that tab once, then try again")
 
     def url(self) -> str:

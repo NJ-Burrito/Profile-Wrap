@@ -221,7 +221,8 @@ def run_gate(slug: str | None, workspace: str | Path | None = None, *, write: bo
         if len(cap.strip()) > g["caption_max"]:
             found.append(finding("caption", FAIL, f"caption is {len(cap.strip())} characters (max {g['caption_max']})",
                                  surface="caption", token="length"))
-        found.extend(hook_findings(cap, g["hook_max"], g["hook_target"], str(meta.get("style", ""))))
+        found.extend(hook_findings(cap, g["hook_max"], g["hook_target"], str(meta.get("style", "")),
+                                   str(g.get("hook_label", "warn"))))
 
     # ---- numbers
     n_cfg = g["numbers"]

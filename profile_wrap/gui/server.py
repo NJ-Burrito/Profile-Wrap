@@ -183,7 +183,7 @@ class GuiApp:
         if path == "/api/providers":
             return logic.provider_rows(self.ws)
         if path == "/api/calendar":
-            return {"entries": logic.calendar_rows(self.ws)}
+            return {"entries": logic.calendar_rows(self.ws), "open_slots": logic.open_slots(self.ws)}
         if path == "/api/settings":
             return logic.settings_view(self.ws, self.cfg())
         if path == "/api/update":
@@ -210,6 +210,8 @@ class GuiApp:
             if self.provider_factory:
                 return logic.test_provider(ws, body.get("provider"), self.provider_factory)
             return logic.test_provider(ws, body.get("provider"))
+        if path == "/api/calendar/plan-week":
+            return logic.plan_week(ws)
         if path == "/api/build/draft":
             kw = {"factory": self.provider_factory} if self.provider_factory else {}
             return logic.generate_draft(ws, body.get("slug"), bool(body.get("overwrite")), **kw)

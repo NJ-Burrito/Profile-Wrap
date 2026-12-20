@@ -290,6 +290,7 @@ class BoardStore:
             "ui_language": self.cfg.get("board", {}).get("ui_language", "en"),
             "pause": limits.pause_flags(self.ws),
             "notifications": self.notifications(),
+            "notify_ttl_hours": self.notify_ttl_hours(),  # the page hides a banner older than this
             "require_council_pass": bool(self.cfg.get("gate", {}).get("require_council_pass")),
         }
 
@@ -303,6 +304,10 @@ class BoardStore:
             except OSError:
                 key += [0, 0]
         return tuple(key)
+
+    def notify_ttl_hours(self) -> float:
+        raw = self.cfg.get("schedule", {}).get("notify_ttl_hours", 12)
+        return float(raw) if isinstance(raw, (int, float)) and not isinstance(raw, bool) and raw > 0 else 12.0
 
     def notifications(self, limit: int = 5) -> List[Dict[str, Any]]:
         rows, _ = fsutil.read_jsonl(self.ws / "data" / "logs" / "notifications.jsonl")
@@ -415,13 +420,43 @@ class BoardStore:
         snaps, _ = fsutil.read_jsonl(self.ws / "metrics" / "track.jsonl")
         comments, _ = fsutil.read_jsonl(self.ws / "published" / "comments.jsonl")
         keep = ("slug", "state", "posted_at", "url", "format", "lang", "pillar", "title", "first_comment_state")
-        posts = [{k: r.get(k) for k in keep} for r in ledger[-200:]]
+        last: Dict[Any, Dict[str, Any]] = {}
+        for i, r in enumerate(ledger):  # one row per post: the attempts before the last are history, not posts
+            last[r.get("slug") or i] = r
+        posts = [{k: r.get(k) for k in keep} for r in list(last.values())[-200:]]
         for p in posts:
             p["url"] = safe_linkedin_url(p.get("url"))
         queued = [{"slug": p["slug"], "title": p["title"], "scheduled_at": p["scheduled_at"], "format": p["format"],
                    "lang": p["lang"], "pillar": p["pillar"]} for p in self.state_light() if p["status"] == "queued"]
-        return {"posts": posts, "snapshots": snaps[-60:], "queued": sorted(queued, key=lambda q: q["scheduled_at"] or ""),
+        return {"posts": posts, "snapshots": snaps[-60:], "weekly": self.weekly(), "queued": sorted(queued, key=lambda q: q["scheduled_at"] or ""),
                 "comments_total": len(comments), "bad_ledger_lines": len(bad)}
+
+    def weekly(self, limit: int = 4) -> List[Dict[str, Any]]:
+        """The newest ``metrics/weekly/<week>.json`` reports, trimmed to what the tab shows. ``None`` stays "not measured"."""
+        folder = self.ws / "metrics" / "weekly"
+        try:
+            names = sorted((e.name for e in os.scandir(folder) if e.is_file() and e.name.endswith(".json")), reverse=True)
+        except OSError:
+            return []
+        out: List[Dict[str, Any]] = []
+        for name in names:
+            doc, problem = read_json_safe(folder / name, None)
+            if problem or not isinstance(doc, dict) or not isinstance(doc.get("totals"), dict):
+                continue
+            t = doc["totals"]
+
+            def total(key: str) -> Any:
+                v = t.get(key)
+                s = v.get("sum") if isinstance(v, dict) else None
+                return s if isinstance(s, (int, float)) and not isinstance(s, bool) else None
+
+            out.append({"week": str(doc.get("week") or name[:-5])[:12], "start": str(doc.get("start") or "")[:10],
+                        "end": str(doc.get("end") or "")[:10], "posts": t.get("posts") if isinstance(t.get("posts"), int) else 0,
+                        "measured_posts": t.get("measured_posts") if isinstance(t.get("measured_posts"), int) else 0,
+                        "reactions": total("reactions"), "comments": total("comments"), "impressions": total("impressions")})
+            if len(out) == limit:
+                break
+        return out
 
     def state_light(self) -> List[Dict[str, Any]]:
         out = []

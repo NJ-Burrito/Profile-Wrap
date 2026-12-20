@@ -3,6 +3,19 @@
 All notable changes to Profile-Wrap. The format follows [Keep a Changelog](https://keepachangelog.com/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.7.0] - 2026-12-20
+
+### Added
+
+- `profile-wrap browser` and the `pw-browser` skill (Windows, Chrome or Edge): read the LinkedIn page open in your own browser, and like, comment, reply or post a text draft there after you approve that exact action. **On by default.** LinkedIn's User Agreement bars unauthorized automated methods, comments and likes included, and LinkedIn may limit or close your account: read `docs/TERMS-AND-RISK.md`, or turn it off with `profile-wrap config set browser.enabled false` (reading only: `browser.actions false`).
+- Limits for it: one shared daily cap for comments and replies with the API lane, 10 likes a day, at least 60 seconds between actions, the pause flag, a 24-hour stop on a security check, the gate on every text, and a log row before every press. Other sites, message pages and the message panel are never read. Following, connecting, inviting and messaging have no command.
+
+### Changed
+
+- **The promise "official API only, no browser against linkedin.com" no longer holds** and is rewritten on every page that made it (README, site, privacy, terms, compliance, listings, skills).
+- `docs/TERMS-AND-RISK.md` and the compliance contract changed, so earlier typed acknowledgements lapse until you accept the new text.
+- New dependency on Windows: `uiautomation` (Apache-2.0), with `comtypes` (MIT).
+
 ## [0.6.1] - 2026-12-03
 
 ### Added

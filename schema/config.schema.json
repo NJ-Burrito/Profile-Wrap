@@ -1472,6 +1472,19 @@
       },
       "additionalProperties": false
     },
+    "browser": {
+      "type": "object",
+      "description": "The owner's own open browser (profile_wrap/ownbrowser). enabled=false turns reading and actions off; actions=false keeps reading only.",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "actions": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
     "updates": {
       "type": "object",
       "description": "Optional update notifier (profile_wrap/updates.py). check=false turns the GitHub release check off.",

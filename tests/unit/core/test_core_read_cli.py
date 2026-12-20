@@ -10,7 +10,7 @@ from profile_wrap import cli, config, policy
 
 REPO = Path(__file__).resolve().parents[3]
 URL = "https://www.linkedin.com/in/alex-example/"
-LINE = "removed in 0.4.0: profile-wrap reads only through the official API"
+LINE = "removed in 0.4.0: profile-wrap has no reading providers; it reads through the official API or your own open browser"
 
 
 @pytest.mark.parametrize("argv", [
@@ -56,7 +56,7 @@ def test_an_old_config_with_reader_keys_loads_and_validate_names_the_removal(mak
     assert not report.ok and len(report.errors) == 1
     msg = report.errors[0]
     assert "removed in 0.4.0" in msg and "engagement.reading" in msg and "ack.scraping_risk" in msg
-    assert "reads only through the official API" in msg
+    assert "reads through the official API or your own open browser" in msg
 
 
 def test_config_validate_command_fails_on_an_old_config(capsys, make_workspace):

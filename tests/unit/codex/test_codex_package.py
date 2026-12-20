@@ -10,7 +10,7 @@ import pytest
 REPO = Path(__file__).resolve().parents[3]
 PLUGIN = REPO / "plugins" / "profile-wrap-codex"
 SKILL_ROOTS = [REPO / ".agents" / "skills", PLUGIN / "skills"]
-NAMES = ["pw-plan", "pw-setup", "pw-ship", "pw-visuals", "pw-write"]
+NAMES = ["pw-browser", "pw-plan", "pw-setup", "pw-ship", "pw-visuals", "pw-write"]
 NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 BANNED_BODY = ("CLAUDE_PLUGIN_ROOT", "AskUserQuestion", "nj-method", "CLAUDE.md", "Skill tool")
 BANNED_NAME = re.compile(r"linkedin|claude-|anthropic-", re.IGNORECASE)
@@ -28,7 +28,7 @@ def frontmatter(path: Path) -> tuple[dict[str, str], str]:
 
 
 @pytest.mark.parametrize("root", SKILL_ROOTS, ids=["agents", "plugin"])
-def test_exactly_the_five_skills(root):
+def test_exactly_the_six_skills(root):
     assert sorted(p.name for p in root.iterdir() if p.is_dir()) == NAMES
 
 

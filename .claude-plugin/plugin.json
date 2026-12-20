@@ -1,7 +1,7 @@
 {
   "name": "profile-wrap",
-  "version": "0.6.1",
-  "description": "A fact-gated, compliance-first LinkedIn content pipeline for Claude Code. Official API only, your own developer app, a human click for every invite.",
+  "version": "0.7.0",
+  "description": "A fact-gated, compliance-first LinkedIn content pipeline for Claude Code. Official API posting through your own developer app, and your own open browser on your yes. A human click for every invite.",
   "author": { "name": "profile-wrap contributors" },
   "homepage": "https://github.com/NJ-Burrito/Profile-Wrap",
   "repository": "https://github.com/NJ-Burrito/Profile-Wrap",

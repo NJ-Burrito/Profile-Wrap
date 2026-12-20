@@ -24,6 +24,7 @@ POSTS_PER_DUE_RUN = 1
 CONNECT_SLOTS_MAX = 5
 CONNECT_NOTE_MAX = 200
 LIKES_DEFAULT = False
+BROWSER_LIKES_PER_DAY_MAX = 10
 WINDOW_MIN_WIDTH_MINUTES = 60
 WINDOW_MARGIN_HOURS = 0.5
 STOP_STATUSES = (403, 429)
@@ -35,7 +36,8 @@ LOCKED_BEHAVIOURS = (
     "ledger_first_post",
     "never_blind_retry",
     "hard_stop_on_429_403",
-    "no_password_cookie_browser_dm_read_or_invitation_send_code",
+    "no_password_cookie_dm_read_or_invitation_send_code",
+    "own_browser_action_needs_approval_pause_check_and_cap",
 )
 
 # Network policy (section 5, http.py).
@@ -45,7 +47,7 @@ LINKEDIN_OAUTH_HOST = "www.linkedin.com"
 LINKEDIN_TOKEN_HOSTS = (LINKEDIN_API_HOST, LINKEDIN_OAUTH_HOST)
 UPLOAD_HOST_SUFFIXES = (".linkedin.com", ".licdn.com")
 # The third-party and public-page readers were removed; the commands that named them say so.
-REMOVED_READERS_MSG = "removed in 0.4.0: profile-wrap reads only through the official API"
+REMOVED_READERS_MSG = "removed in 0.4.0: profile-wrap has no reading providers; it reads through the official API or your own open browser"
 LINKEDIN_ENDPOINT_ALLOWLIST = (
     "/v2/userinfo",
     "/rest/posts",
@@ -105,5 +107,6 @@ def caps() -> dict:
         "connect_slots_max": CONNECT_SLOTS_MAX,
         "connect_note_max": CONNECT_NOTE_MAX,
         "likes_default": LIKES_DEFAULT,
+        "browser_likes_per_day_max": BROWSER_LIKES_PER_DAY_MAX,
         "stop_statuses": list(STOP_STATUSES),
     }

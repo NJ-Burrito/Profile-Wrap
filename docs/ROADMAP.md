@@ -9,7 +9,7 @@ Value is H, M or L. Effort is S (days), M (1 to 2 weeks), L (a month or more).
 ## Now (done in 0.3.1)
 
 - Python 3.11 floor, uv for installs, Pillow 13.0.0 security pin (CHANGELOG).
-- Official-API posting, fact gate, review board, five skills, MCP server, desktop app (text drafts), offline demo.
+- Official-API posting, fact gate, review board, six skills, the own-browser lane (Windows), MCP server, desktop app (text drafts), offline demo.
 - Docs made honest (this change): README, site and docs state the real setup and the real AI-helper options, say that the desktop app makes text drafts only, and drop "autopilot" and "your own ChatGPT account".
 - Measured baseline (devil, consultant): 1 star, 15 unique visitors in 14 days, about 30 PyPI downloads a week. No user feedback yet.
 
@@ -89,7 +89,9 @@ Target: 10 weekly users (self-reported) and one public quote.
 | Directory chasing (Glama and similar) | Developers browse registries, the target reader does not | devil #6 |
 | Four equal front doors in the README | Two doors: "I use Claude Code or Codex" (plugin) and "I do not" (desktop). Skills and MCP go under "More ways" | consultant 5.2, devil #4 |
 
-Not planned: logging in to LinkedIn, driving a browser against it, reading messages, other networks (Postiz has 14 platforms; breadth is not winnable), video (was v1.1; defer), multi-profile agency mode until someone asks.
+Changed in 0.7.0 by the owner's decision (2026-12-20): the user's own open browser is a supported lane, on by default.
+
+Not planned: logging in to LinkedIn, a separate or hidden browser against it, reading messages, following or connecting, other networks (Postiz has 14 platforms; breadth is not winnable), video (was v1.1; defer), multi-profile agency mode until someone asks.
 
 ## Open questions for the maintainer
 

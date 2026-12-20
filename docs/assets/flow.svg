@@ -45,7 +45,7 @@
 <circle cx="943" cy="184" r="16" fill="#ff6a3d"/><text x="943" y="190" text-anchor="middle" font-family="'IBM Plex Sans','Inter','Segoe UI',Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#fff">6</text>
 <text x="929" y="236" font-family="'IBM Plex Sans','Inter','Segoe UI',Helvetica,Arial,sans-serif" font-size="21" font-weight="700" fill="#14213d">Post</text>
 <text x="929" y="262" font-family="'IBM Plex Sans','Inter','Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#3f3d36">you click Allow</text>
-<text x="929" y="282" font-family="'IBM Plex Sans','Inter','Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#3f3d36">official API only</text>
+<text x="929" y="282" font-family="'IBM Plex Sans','Inter','Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#3f3d36">official API</text>
 <rect x="929" y="298" width="118" height="26" rx="8" fill="#e5dfd1"/><text x="988.0" y="316" text-anchor="middle" font-family="Consolas,'Courier New',monospace" font-size="13" font-weight="700" fill="#14213d">pw post</text>
 <path d="M1067 245.0 H1083" stroke="#8fa3c2" stroke-width="3" stroke-linecap="round" marker-end="url(#ar)"/>
 <g filter="url(#sh)"><rect x="1087" y="150" width="150" height="190" rx="18" fill="#f4efe6" stroke="none" stroke-width="3"/></g>

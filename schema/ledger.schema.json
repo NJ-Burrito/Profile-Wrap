@@ -70,6 +70,7 @@
         "mode": {
           "enum": [
             "copy",
+            "browser",
             "api_click",
             "api_scheduled"
           ]
@@ -113,7 +114,10 @@
         "automation": {
           "properties": {
             "mode": {
-              "const": "copy"
+              "enum": [
+                "copy",
+                "browser"
+              ]
             }
           },
           "required": [

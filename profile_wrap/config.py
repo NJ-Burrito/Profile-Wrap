@@ -108,7 +108,7 @@ def defaults(timezone: Optional[str] = None) -> Dict[str, Any]:
             "gif": {"max_frames": 250, "max_mb": 40, "max_still_pct": 8, "flash_max_per_s": 3},
             "tools_missing": "skip_with_warning",
             "required_font_substrings": [],
-            "versions": "warn", "first_comment_promise": "fail", "pair": "warn",
+            "versions": "warn", "first_comment_promise": "fail", "pair": "warn", "hook_label": "warn",
             "volatile_max_age_days": 14,
         },
         "brand": {

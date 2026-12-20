@@ -32,10 +32,10 @@ icon and the sidebar mark.
 
 | Screen | What it does |
 |---|---|
-| Home | Four stat tiles (workspace, posting mode, provider, pause flags), a next-post card, and a health list of the doctor result (run it again with one button). In copy mode a four-step card sits below. |
+| Home | Four stat tiles (workspace, posting mode, provider, pause flags), a next-post card, and a health list of the doctor result (run it again with one button). With nothing planned, the next-post card has a **Plan this week** button: it adds open days for this week on your posting days (the function behind `profile-wrap calendar fill`, no model or key needed, nothing added twice). The days stay placeholders until each has a topic. In copy mode a four-step card sits below. |
 | Board | Starts the existing review board on a random local port and links to it. The board keeps its own security rules (it refuses to be framed), so it opens in its own tab or window. |
 | Providers | Lists the six providers with the key state (last 4 characters only). Paste or replace a key in a password field, test the connection, choose provider and model, remove a stored key. |
-| Build | Pick a calendar day, generate a text draft with the chosen provider, and run the gate. Shows the caption and each gate line. |
+| Build | Pick a calendar day that can still take a draft, generate a text draft with the chosen provider, and run the gate. Shows the caption and each gate line. A format that needs media shows "This format needs media" and Generate stays off; build those with `build-week`. |
 | Settings | Workspace folder (for this session), posting mode, and which scheduled jobs are on in the config. |
 | Connect LinkedIn | Optional, a five-step stepper ("Step n of 5") with a check and a result line on each step: create the developer app, add the two products, set the redirect URL, save the client id and secret, sign in. Shows your re-sign-in date (about 60 days after sign-in) and the opt-in to API posting (`api_click`, you still press Allow). |
 

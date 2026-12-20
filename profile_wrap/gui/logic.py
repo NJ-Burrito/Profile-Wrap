@@ -12,10 +12,12 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 
 from .. import config as config_mod
-from .. import i18n, limits, policy
+from .. import i18n, limits, policy, tzutil
 from ..atomic import atomic_write_json, atomic_write_text
 from ..fsutil import read_json
+from ..locks import LockHeld
 from ..plan import calendar as cal_mod
+from ..plan import holidays as holidays_mod
 from ..providers import SPECS, ProviderError, get_provider, keystore, settings as prov_settings
 
 SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,99}$")
@@ -86,13 +88,21 @@ def next_post(ws: Path, now: Optional[_dt.datetime] = None) -> Optional[Dict[str
     return None
 
 
+def open_slots(ws: Path) -> int:
+    """Open days made by ``calendar fill`` that still wait for a topic (an unreadable calendar counts as none)."""
+    try:
+        return sum(1 for e in cal_mod.load(ws)["entries"] if cal_mod.is_open(e))
+    except cal_mod.CalendarError:
+        return 0
+
+
 def home(ws: Path, cfg: Dict[str, Any], doctor: Dict[str, Any], version: str) -> Dict[str, Any]:
     chosen = prov_settings.load(ws)
     return {"version": version, "workspace": ws.name, "workspace_path": str(ws),
             "posting_mode": cfg.get("posting", {}).get("mode"), "paused": limits.pause_flags(ws),
             "ui_language": i18n.normalize(cfg.get("board", {}).get("ui_language", "en")),
             "provider": chosen.get("provider"), "model": chosen.get("model"),
-            "next_post": next_post(ws), "doctor": doctor, **activity(ws, cfg)}
+            "next_post": next_post(ws), "open_slots": open_slots(ws), "doctor": doctor, **activity(ws, cfg)}
 
 
 def _jsonl(path: Path) -> List[Dict[str, Any]]:
@@ -251,7 +261,39 @@ def test_provider(ws: Path, pid: Any, factory: Callable[..., Any] = get_provider
 
 # ------------------------------------------------------------------ build
 
+def plan_week(ws: Path) -> Dict[str, Any]:
+    """The function behind ``profile-wrap calendar fill``, for one week from today.
+
+    It adds open days on the configured posting weekdays: no model, no key and no topic is needed, and a day that
+    already has an entry (or a week at its ``per_week`` cap) is skipped, so pressing it twice adds nothing twice.
+    The days stay placeholders until someone gives each a topic; Build and Home skip them until then.
+    """
+    if not config_mod.config_path(ws).is_file():
+        raise GuiError("this folder has no workspace config; run `profile-wrap init` first", 409)
+    try:
+        cfg = config_mod.load(ws)
+        start = tzutil.now(cfg["locale"]["timezone"]).date()
+        holidays = holidays_mod.load(ws, cfg)
+        added = cal_mod.update(ws, lambda cal: cal_mod.fill(cal, cfg, weeks=1, start=start, holidays=holidays))
+        if added:
+            cal_mod.write_md(ws, cal_mod.load(ws))
+    except tzutil.TimezoneUnavailable as exc:
+        raise GuiError(str(exc), 409, "plan.err.time") from None
+    except LockHeld:
+        raise GuiError("the calendar is in use by another command; try again in a moment", 409, "plan.err.busy") from None
+    except (cal_mod.CalendarError, holidays_mod.HolidayError, config_mod.ConfigError, ValueError) as exc:
+        raise GuiError(str(exc), 409, "plan.err.calendar", {"detail": str(exc)[:200]}) from None
+    return {"added": [{"slug": e["slug"], "date": e["date"], "format": e["format"], "pillar": e.get("pillar") or ""}
+                      for e in added], "open_slots": open_slots(ws)}
+
+
+# a day whose draft is in one of these states cannot take a new draft and has nothing left to do in Build
+DONE_DRAFT_STATUSES = tuple(policy.READ_ONLY_STATUSES) + ("rejected",)
+TEXT_FORMAT = "text"  # the only format the app drafts; every other format needs media built by `build-week`
+
+
 def calendar_rows(ws: Path) -> List[Dict[str, Any]]:
+    """Days that still need a draft or have one to check: not open, not posted or rejected, in the calendar or on disk."""
     try:
         cal = cal_mod.load(ws)
     except cal_mod.CalendarError as exc:
@@ -261,9 +303,13 @@ def calendar_rows(ws: Path) -> List[Dict[str, Any]]:
         if cal_mod.is_open(e) or e.get("status") in ("posted", "rejected"):
             continue
         d = ws / "drafts" / str(e.get("slug"))
+        meta = _read(d / "meta.json") if d.is_dir() else None
+        if isinstance(meta, dict) and meta.get("status") in DONE_DRAFT_STATUSES:
+            continue  # posted from the app's side already: the calendar status stays "planned"
         gates = _read(d / "gates.json") if d.is_dir() else None
         rows.append({"slug": e.get("slug"), "date": e.get("date"), "title": e.get("title"),
                      "lang": e.get("lang"), "format": e.get("format"), "status": e.get("status"),
+                     "needs_media": e.get("format") != TEXT_FORMAT,
                      "has_draft": (d / "caption.txt").is_file(),
                      "gate": gates.get("summary") if isinstance(gates, dict) else None})
     return rows
@@ -324,7 +370,7 @@ def parse_reply(text: str) -> Dict[str, str]:
 def generate_draft(ws: Path, slug: Any, overwrite: bool = False,
                    factory: Callable[..., Any] = get_provider) -> Dict[str, Any]:
     entry = _entry(ws, slug)
-    if entry.get("format") != "text":
+    if entry.get("format") != TEXT_FORMAT:
         raise GuiError(f"the app drafts text posts; a {entry.get('format')} post needs media. "
                        "Build it with `profile-wrap build-week`.", 422)
     chosen = prov_settings.load(ws)

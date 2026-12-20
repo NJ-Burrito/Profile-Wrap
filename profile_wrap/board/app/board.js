@@ -256,7 +256,20 @@
   }
 
   // ------------------------------------------------------------ other tabs
-  function copyBtn(text) { return h("button", { class: "btn", onclick: async () => { try { await navigator.clipboard.writeText(text); toast(t("copied")); } catch (e) { toast(t("copy.failed")); } } }, t("copy")); }
+  // The clipboard API needs a permission that a frame or a web view may not have; the old command needs only the click.
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* refused: try the old command */ }
+    const back = document.activeElement;
+    const box = h("textarea", { readonly: true, "aria-hidden": "true", class: "offscreen" });
+    box.value = text;
+    document.body.append(box);
+    box.select();
+    const ok = document.execCommand("copy");
+    box.remove();
+    if (back) back.focus();
+    return ok;
+  }
+  function copyBtn(text) { return h("button", { class: "btn", onclick: async () => toast(t((await copyText(text)) ? "copied" : "copy.failed")) }, t("copy")); }
   function link(url, label) { return url ? h("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, label) : null; }
 
   function commentsView() {

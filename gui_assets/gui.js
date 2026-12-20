@@ -260,7 +260,7 @@
     api("/api/board/start", {}).then(function (s) {
       if (!s.running || !/^http:\/\/127\.0\.0\.1:\d+\//.test(s.url || "")) throw new Error("board not running");
       document.body.classList.add("full");
-      mount(h("iframe", { class: "board-frame", src: s.url, title: t("title.board") }));
+      mount(h("iframe", { class: "board-frame", src: s.url, title: t("title.board"), allow: "clipboard-write" }));
     }).catch(function () { boardCard(); });
   }
   function boardCard() {

@@ -20,6 +20,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - The review board hides its own language select inside the hub and follows the hub's language.
 - The Metrics empty text no longer names a command that does not exist.
 
+### Fixed
+
+- The **Copy** button on the review board works inside the desktop app. The board sits in a frame that had no permission to write to the clipboard.
+
 ## [0.6.1] - 2026-12-03
 
 ### Added

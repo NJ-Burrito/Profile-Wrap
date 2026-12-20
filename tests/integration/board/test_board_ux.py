@@ -81,3 +81,12 @@ def test_inside_the_hub_the_board_has_no_language_select_and_follows_the_config(
     assert "const FRAMED = window.self !== window.top" in JS
     assert 'lang: FRAMED ? "" : localStorage.getItem("profile_wrapLang")' in JS  # framed: config first, never the board's own choice
     assert 'if (FRAMED) document.querySelectorAll("#lang, label[for=lang]")' in JS
+
+
+def test_copy_works_inside_the_hub_frame():
+    """The frame may write to the clipboard, and a refusal falls back to the command that needs only the click."""
+    from profile_wrap.paths import plugin_root
+    root = plugin_root()
+    assert 'allow: "clipboard-write"' in (root / "gui_assets" / "gui.js").read_text("utf-8")
+    board = (root / "profile_wrap" / "board" / "app" / "board.js").read_text("utf-8")
+    assert "navigator.clipboard.writeText" in board and 'document.execCommand("copy")' in board

@@ -9,7 +9,7 @@ Set up the Profile-Wrap workspace, check the machine, and keep it healthy. Work 
 analyse the ask, look up before improvising, plan with file checkpoints, run, review against the
 request. Every stage leaves a file the next stage reads, so a stop resumes where it left off.
 
-The command is `profile-wrap` (install with `uv tool install https://github.com/NJ-Burrito/Profile-Wrap/releases/download/v0.6.1/profile_wrap-0.6.1-py3-none-any.whl`, or from the release; check with `profile-wrap --version`).
+The command is `profile-wrap` (install with `uv tool install https://github.com/NJ-Burrito/Profile-Wrap/releases/download/v0.7.0/profile_wrap-0.7.0-py3-none-any.whl`, or from the release; check with `profile-wrap --version`).
 
 ## First step: update check
 
@@ -21,7 +21,7 @@ asks before it runs anything). Offline or switched off: say nothing.
 
 Read `references/compliance.md` in this skill folder before anything else. This package uses
 the official LinkedIn API only, through the user's own developer app. If a request conflicts with
-it (logging in to LinkedIn, driving a browser against it, reading messages, sending invitations,
+it (logging in to LinkedIn for them, driving a separate browser against it, reading messages, sending invitations,
 editing a profile, hiding automation), refuse that part and offer the draft-only alternative. If
 the user offers a LinkedIn login secret, stop and tell them it is never needed, never stored and
 never used.

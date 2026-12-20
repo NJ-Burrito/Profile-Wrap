@@ -4,7 +4,7 @@
 
 The plain-language front page is the [README](../README.md). This page is the technical one.
 
-**Plan, write, check and ship LinkedIn posts from Claude Code, inside LinkedIn's terms.**
+**Plan, write, check and ship LinkedIn posts from Claude Code.**
 
 [![CI](https://github.com/NJ-Burrito/Profile-Wrap/actions/workflows/ci.yml/badge.svg)](https://github.com/NJ-Burrito/Profile-Wrap/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](../LICENSE)
@@ -52,7 +52,7 @@ You need Python 3.11 or newer. Nothing else.
 **1. Install.**
 
 ```bash
-uv tool install https://github.com/NJ-Burrito/Profile-Wrap/releases/download/v0.6.1/profile_wrap-0.6.1-py3-none-any.whl
+uv tool install https://github.com/NJ-Burrito/Profile-Wrap/releases/download/v0.7.0/profile_wrap-0.7.0-py3-none-any.whl
 ```
 
 Not on PyPI for you yet? Use `uv tool install git+https://github.com/NJ-Burrito/Profile-Wrap`. As a Claude
@@ -90,17 +90,18 @@ stays click-to-send: you press Allow on the board, then `profile-wrap post <slug
 
 More detail: [QUICKSTART.md](../QUICKSTART.md).
 
-## How it keeps you inside LinkedIn's terms
+## What limits it
 
-Profile-Wrap is built so the unsafe actions have no code path. It cannot promise how LinkedIn treats
+Following, inviting, messaging and signing in have no code path. Likes, comments and posts in your own browser do, and
+LinkedIn's terms bar automated ones, so that lane is a risk you can switch off. Nobody can promise how LinkedIn treats
 your account. Read [docs/TERMS-AND-RISK.md](TERMS-AND-RISK.md) first.
 
 | Rule | What the code does |
 |---|---|
-| ✅ Official API only | Only `profile_wrap/linkedin/` talks to LinkedIn, on an endpoint allowlist. `profile-wrap compliance lint` runs in tests, CI and `doctor`. |
+| ✅ Two narrow doors | `profile_wrap/linkedin/` talks to the official API on an endpoint allowlist; `profile_wrap/ownbrowser/` uses the tab you have open, with approval, pause, caps and a log for every action. `profile-wrap compliance lint` runs in tests, CI and `doctor`. |
 | ✅ Your own developer app | Your keys, your token, stored in your config folder with user-only permissions. Nothing is shared. |
 | ✅ A human clicks | The default is click mode: Allow on the board, then Post now. Unattended posting is opt-in, behind a typed acknowledgement bound to the text hash. |
-| 🚫 No scraping, no login | No browser against linkedin.com, no cookies, no password. A shared password is never needed, stored or used. |
+| 🚫 No login, no second browser | No separate or hidden browser against linkedin.com, no cookies, no password. A shared password is never needed, stored or used. |
 | 🚫 No DMs | Messages and the inbox are never read. |
 | 🚫 No invites | LinkedIn's invitation API is partner-only. The package drafts a short shortlist; you click Connect. |
 | 🚫 No disguise | Nothing pretends automation is a person. Posting-time spread is an audience-window and spacing policy, documented as such. |
@@ -114,8 +115,8 @@ fact you verified, not that the fact is true.
 
 ## Reading other people's posts
 
-Removed in 0.4.0. Profile-Wrap reads only through the official API. `profile_wrap/linkedin/readers.py` and the public
-page reader are gone; `profile-wrap read` prints "removed in 0.4.0: profile-wrap reads only through the official API"
+`profile-wrap browser read` reads the LinkedIn page open in your own browser (0.7.0). The older readers were removed in 0.4.0 and stay removed. `profile_wrap/linkedin/readers.py` and the public
+page reader are gone; `profile-wrap read` prints "removed in 0.4.0: profile-wrap has no reading providers; it reads through the official API or your own open browser"
 and exits 2, and `profile_wrap/http.py` has no host or page allowance beyond the LinkedIn API and OAuth hosts, the upload
 hosts and the trend-feed hosts the caller names. `config.validate` rejects an old config that still carries
 `engagement.reading` or the matching `ack` keys, naming the removal (`tests/unit/core/test_core_read_cli.py`).
@@ -151,6 +152,7 @@ hosts and the trend-feed hosts the caller names. `config.validate` rejects an ol
 | `pw-write` | Write a post from a calendar entry, run the gate, make an Arabic and English pair |
 | `pw-visuals` | Slides, GIFs, banner, fonts, identity card |
 | `pw-ship` | Review, allow, post, report, and explain every refusal |
+| `pw-browser` | Read LinkedIn in your own open browser; like, comment, reply or post on your yes (Windows) |
 
 Slash commands: `/profile-wrap:setup`, `:week`, `:post`, `:board`, `:doctor`, `:pause`. Review seats
 (`council-*`) read only; writers (`crew-*`) edit only the draft they are given.

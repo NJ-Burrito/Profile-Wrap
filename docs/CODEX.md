@@ -1,7 +1,7 @@
 # Profile-Wrap with OpenAI Codex
 
-Profile-Wrap is independent and not affiliated with LinkedIn or OpenAI. The Codex plugin carries the same five
-capabilities as the Claude Code plugin: `pw-setup`, `pw-plan`, `pw-write`, `pw-visuals`, `pw-ship` (set up, plan
+Profile-Wrap is independent and not affiliated with LinkedIn or OpenAI. The Codex plugin carries the same six
+capabilities as the Claude Code plugin: `pw-setup`, `pw-plan`, `pw-write`, `pw-visuals`, `pw-ship`, `pw-browser` (set up, plan
 the week, write with gates, visuals, ship with Allow). The skills are portable Agent Skills (`SKILL.md` with
 `name` and `description`) that call the `profile-wrap` command line. The plugin has no hooks, which keeps it
 eligible for OpenAI's public plugin directory.
@@ -9,7 +9,7 @@ eligible for OpenAI's public plugin directory.
 ## 1. Install the command line
 
 ```
-uv tool install https://github.com/NJ-Burrito/Profile-Wrap/releases/download/v0.6.1/profile_wrap-0.6.1-py3-none-any.whl
+uv tool install https://github.com/NJ-Burrito/Profile-Wrap/releases/download/v0.7.0/profile_wrap-0.7.0-py3-none-any.whl
 profile-wrap --version
 ```
 
@@ -28,7 +28,7 @@ Codex reads `.agents/plugins/marketplace.json` at the repository root, which poi
 `plugins/profile-wrap-codex/`.
 
 **As repository skills:** open Codex inside a checkout. It scans `.agents/skills/` from the current folder up to
-the repository root, so the five skills are found with no install. Copy `.agents/skills/` to
+the repository root, so the six skills are found with no install. Copy `.agents/skills/` to
 `~/.agents/skills/` to have them in every project.
 
 Skills with the same name do not merge, so use one route at a time.
@@ -41,12 +41,12 @@ in the CLI. Add it to `~/.codex/config.toml`, or to `.codex/config.toml` in a tr
 ```toml
 [mcp_servers.profile-wrap]
 command = "uvx"
-args = ["--from", "https://github.com/NJ-Burrito/Profile-Wrap/releases/download/v0.6.1/profile_wrap_mcp-0.6.1-py3-none-any.whl", "--with", "https://github.com/NJ-Burrito/Profile-Wrap/releases/download/v0.6.1/profile_wrap-0.6.1-py3-none-any.whl", "profile-wrap-mcp"]
+args = ["--from", "https://github.com/NJ-Burrito/Profile-Wrap/releases/download/v0.7.0/profile_wrap_mcp-0.7.0-py3-none-any.whl", "--with", "https://github.com/NJ-Burrito/Profile-Wrap/releases/download/v0.7.0/profile_wrap-0.7.0-py3-none-any.whl", "profile-wrap-mcp"]
 startup_timeout_sec = 30
 tool_timeout_sec = 60
 ```
 
-Or add it from the command line: `codex mcp add profile-wrap -- uvx --from https://github.com/NJ-Burrito/Profile-Wrap/releases/download/v0.6.1/profile_wrap_mcp-0.6.1-py3-none-any.whl --with https://github.com/NJ-Burrito/Profile-Wrap/releases/download/v0.6.1/profile_wrap-0.6.1-py3-none-any.whl profile-wrap-mcp`. It installs from the GitHub release; pin the version.
+Or add it from the command line: `codex mcp add profile-wrap -- uvx --from https://github.com/NJ-Burrito/Profile-Wrap/releases/download/v0.7.0/profile_wrap_mcp-0.7.0-py3-none-any.whl --with https://github.com/NJ-Burrito/Profile-Wrap/releases/download/v0.7.0/profile_wrap-0.7.0-py3-none-any.whl profile-wrap-mcp`. It installs from the GitHub release; pin the version.
 The server is a local stdio process, so it is not part of the plugin that goes to a public directory.
 
 ## 4. AGENTS.md section for your workspace
@@ -56,9 +56,10 @@ Paste this into the `AGENTS.md` of the folder where you run `profile-wrap init`:
 ```markdown
 ## Profile-Wrap rules
 
-- Use the `pw-setup`, `pw-plan`, `pw-write`, `pw-visuals` and `pw-ship` skills for content work.
-- Official LinkedIn API through the user's own developer app only. Never log in to LinkedIn, drive a browser
-  against it, read or send messages, send invitations, edit the profile or hide automation.
+- Use the `pw-setup`, `pw-plan`, `pw-write`, `pw-visuals`, `pw-ship` and `pw-browser` skills for content work.
+- LinkedIn only through the official API, or through `profile-wrap browser` in the user's own open browser. Never log in
+  to LinkedIn, open another browser on it, read or send messages, follow, connect, edit the profile or hide automation.
+- Never pass `--approved` to `profile-wrap browser` unless the user just said yes to that exact action.
 - Build drafts, never queue them. Only the user pressing Allow on `profile-wrap board` queues a draft.
 - Never run `profile-wrap post --now`, `due`, `auth` or `config ack` on your own; show the command instead.
 - Numbers come from `research/facts.md` and carry a verified source. Do not invent one.

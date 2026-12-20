@@ -52,8 +52,11 @@ RULES: tuple[Rule, ...] = (
          "only profile_wrap/linkedin/ may reach the LinkedIn API", except_in=("profile_wrap/linkedin/",)),
 )
 
-# Automation library plus linkedin.com in one file.
-AUTOMATION_LIB = _r(r"\b(?:selenium|playwright|puppeteer|webdriver|pyppeteer)\b")
+# Automation library plus linkedin.com in one file. The one exception is the own-browser lane: no library that
+# drives a separate browser, and every action behind approval, pause, caps and the log.
+BROWSER_PKG = "profile_wrap/ownbrowser/"
+OTHER_BROWSER_LIB = _r(r"\b(?:selenium|playwright|puppeteer|webdriver|pyppeteer)\b|remote-debugging")
+AUTOMATION_LIB = _r(r"\b(?:selenium|playwright|puppeteer|webdriver|pyppeteer|uiautomation)\b")
 LINKEDIN_DOMAIN = _r(r"linkedin\.com")
 
 # Inside profile_wrap/linkedin/ only these endpoint paths exist; socialActions only in the extra.

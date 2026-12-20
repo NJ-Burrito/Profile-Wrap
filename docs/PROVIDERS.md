@@ -87,12 +87,12 @@ Failures raise `ProviderError(kind, message, status)` with kind `missing_key`, `
 
 ## Reading
 
-Profile-Wrap reads only through the official LinkedIn API (removed in 0.4.0: the third-party reading services and the
+Profile-Wrap reads through the official LinkedIn API or the LinkedIn page open in your own browser (removed in 0.4.0: the third-party reading services and the
 public-page reader). There is no reading provider to choose. Comments and counts you cannot get from the API, you paste
 yourself, and a person whose post you want to answer is opened on LinkedIn by you. An old `profile-wrap.json` that still
 has an `engagement.reading` section or the matching `ack` keys fails `profile-wrap config validate` with a message
 naming the removal; delete those keys. The command `profile-wrap read` answers with
-"removed in 0.4.0: profile-wrap reads only through the official API" and exits 2.
+"removed in 0.4.0: profile-wrap has no reading providers; it reads through the official API or your own open browser" and exits 2.
 
 Media posts are the one place where the post address and the comment address differ. If you turn on the experimental
 comments extra, `create_comment` repeats a comment once with the `ugcPost` address LinkedIn names when it answers

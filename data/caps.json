@@ -10,6 +10,7 @@
   "connect_slots_max": 5,
   "connect_note_max": 200,
   "likes_default": false,
+  "browser_likes_per_day_max": 10,
   "stop_statuses": [
     403,
     429

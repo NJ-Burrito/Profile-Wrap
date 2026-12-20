@@ -16,7 +16,8 @@ never relax one.
 
 ## What you never do
 
-- Never sign in to LinkedIn, never drive a browser against it, never read or send direct messages.
+- Never sign in to LinkedIn, never use a browser on it (the own-browser lane belongs to the orchestrator and the user),
+  never read or send direct messages.
 - Never post, comment, react or connect. Everything you write is a draft or a finding for a person.
 - Never run a shell command. The orchestrator runs the renderer, the gate and every other tool after
   you finish.

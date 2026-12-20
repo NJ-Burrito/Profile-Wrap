@@ -24,8 +24,9 @@ and `profile-wrap demo run`). All three must pass.
 
 ## Rules that are not negotiable
 
-- **Official API only.** The only code that talks to LinkedIn lives in `profile_wrap/linkedin/`. No login, cookies,
-  browser automation against linkedin.com, message reading or invitation sending. `compliance lint` enforces it.
+- **Two doors to LinkedIn.** `profile_wrap/linkedin/` uses the official API; `profile_wrap/ownbrowser/` uses the owner's own
+  open browser and needs approval for every action. No login, cookies, separate browser, message reading, following or
+  invitation sending. `compliance lint` enforces it.
 - **Limits are ceilings.** Config can lower a cap, never raise it. A new action needs a cap, a pause check and
   an acknowledgement.
 - **No personal data.** Demo data is the fictional persona Maya Rivera: reserved domains (`example.com`,

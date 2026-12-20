@@ -155,6 +155,7 @@ def defaults(timezone: Optional[str] = None) -> Dict[str, Any]:
         },
         "visuals": {"default_style": ""},
         "board": {"host": "127.0.0.1", "port": 8770, "ui_language": "en"},
+        "browser": {"enabled": True, "actions": True},
         "updates": {"check": True, "prereleases": False},
         "ack": {"terms_read": None, "comments_api": None},
     }
@@ -242,7 +243,7 @@ def validate(cfg: Dict[str, Any], workspace: Optional[Path] = None) -> Report:
     gone = removed_keys(cfg)
     if gone:
         report.errors.append(
-            f"removed in {REMOVED_IN}: profile-wrap reads only through the official API, so the reading "
+            f"removed in {REMOVED_IN}: profile-wrap reads through the official API or your own open browser, so the reading "
             f"providers no longer exist. Delete {', '.join(gone)} from profile-wrap.json.")
         return report
     report.errors.extend(schemalite.validate(cfg, schema()))

@@ -110,7 +110,7 @@
       "applicationCategory": "BusinessApplication",
       "applicationSubCategory": "LinkedIn post manager and scheduler",
       "operatingSystem": "Windows, macOS, Linux",
-      "softwareVersion": "0.6.1",
+      "softwareVersion": "0.7.0",
       "datePublished": "2026-10-20",
       "isAccessibleForFree": true,
       "license": "https://opensource.org/license/mit",
@@ -193,7 +193,7 @@
           "name": "Is it safe to connect to LinkedIn?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "For posting, it uses LinkedIn's official API through your own free developer app. It never asks for your LinkedIn password, it never reads your private messages, and nothing goes out unless you tap Allow."
+            "text": "For posting, it uses LinkedIn's official API through your own free developer app. It never asks for your LinkedIn password, it never reads your private messages, and no post goes out unless you tap Allow. On Windows it can also like, comment, reply or post in your own open browser when you say yes to each one; LinkedIn's rules restrict automated actions and it may limit your account, so you can switch that off."
           }
         },
         {
@@ -592,7 +592,7 @@ footer .family{list-style:none;margin:0;padding:0;display:grid;grid-template-col
         <li class="paper pin"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>Posts at a good time</li>
         <li class="paper pin"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg>Works in English and Arabic</li>
       </ul>
-      <p class="aside">Profile-Wrap reads only through LinkedIn's official API. It does not scrape pages and it does not use search or scraping services.</p>
+      <p class="aside">New in 0.7, on Windows: it can read the LinkedIn page open in your own browser, and like, comment, reply or post there after you say yes to each one. LinkedIn's rules restrict automated actions and it may limit your account. <a href="https://github.com/NJ-Burrito/Profile-Wrap/blob/main/docs/TERMS-AND-RISK.md">Read the risk, or switch it off</a>.</p>
     </div>
   </section>
 
@@ -601,10 +601,10 @@ footer .family{list-style:none;margin:0;padding:0;display:grid;grid-template-col
       <h2>Is it safe?</h2>
       <div class="paper promise taped">
         <ul>
-          <li><span class="ico"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg></span>It uses LinkedIn's official API, through your own free developer app.</li>
+          <li><span class="ico"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg></span>Posting uses LinkedIn's official API, through your own free developer app.</li>
           <li><span class="ico"><svg class="i" aria-hidden="true"><use href="#i-ban"/></svg></span>It never asks for your LinkedIn password.</li>
           <li><span class="ico"><svg class="i" aria-hidden="true"><use href="#i-ban"/></svg></span>It never reads your private messages.</li>
-          <li><span class="ico"><svg class="i" aria-hidden="true"><use href="#i-check-circle"/></svg></span>Nothing goes out unless you tap Allow.</li>
+          <li><span class="ico"><svg class="i" aria-hidden="true"><use href="#i-check-circle"/></svg></span>No post goes out unless you tap Allow, and no like or comment unless you say yes.</li>
         </ul>
       </div>
     </div>
@@ -668,7 +668,7 @@ footer .family{list-style:none;margin:0;padding:0;display:grid;grid-template-col
         <details><summary>How is Profile-Wrap different from Buffer or Taplio?<svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>Profile-Wrap costs nothing and its code is open. It runs on your own computer or inside your AI app, and writing uses an AI helper you set up (Claude Code, a provider key or a free local model). On 24 October 2026, Buffer's paid plans started at $5 a month and Taplio's at $39 a month.</p></details>
         <details><summary>Who makes Profile-Wrap?<svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>Nader Alzghoul, a QA automation engineer. The code is on GitHub under the MIT licence.</p></details>
         <details><summary>Is it free?<svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>Yes. The app is free. Writing uses an AI helper you set up: Claude Code, a key from an AI provider (the provider may charge you), or a free local model. A ChatGPT or Claude chat subscription is not a key.</p></details>
-        <details><summary>Is it safe to connect to LinkedIn?<svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>For posting, it uses LinkedIn's official API through your own free developer app. It never asks for your LinkedIn password, it never reads your private messages, and nothing goes out unless you tap Allow.</p></details>
+        <details><summary>Is it safe to connect to LinkedIn?<svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>For posting, it uses LinkedIn's official API through your own free developer app. It never asks for your LinkedIn password, it never reads your private messages, and no post goes out unless you tap Allow. On Windows it can also like, comment, reply or post in your own open browser when you say yes to each one; LinkedIn's rules restrict automated actions and it may limit your account, so you can switch that off.</p></details>
         <details><summary>Does Profile-Wrap post without asking me?<svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>No. Every post waits on your board until you tap Allow. Tap Reject, or ask for a better one, and nothing posts.</p></details>
         <details><summary>Do I need to code?<svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>You do not write code, but you do set up a few things first. Copy mode and the demo need no LinkedIn account. Posting from Profile-Wrap needs a free LinkedIn developer app and a LinkedIn Page. Writing needs Claude Code, an AI provider key or a free local model. After setup, daily use is: ask, check, tap.</p></details>
         <details><summary>Which one should I pick: plugin, skills, MCP server or desktop app?<svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>Use Claude Code or Codex? Take the plugin. Another AI app? The MCP server. None? The desktop app (text drafts only).</p></details>

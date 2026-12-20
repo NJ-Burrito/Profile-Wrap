@@ -8,13 +8,13 @@ io.github.NJ-Burrito/profile-wrap-mcp  (display name: Profile-Wrap)
 
 ## One line
 
-Draft, gate and review LinkedIn posts from your AI assistant; official API only. Independent, not affiliated with LinkedIn.
+Draft, gate and review LinkedIn posts from your AI assistant. Independent, not affiliated with LinkedIn.
 
 ## Long description
 
 Profile-Wrap helps you plan, write, check and ship LinkedIn posts from your own computer. It writes in your voice in English, Arabic or both as a pair, checks every number against facts you verified yourself (no fact, no number), runs deterministic gates for slop words, private terms, links and Arabic hygiene, and shows every draft on a local review board where you press Allow.
 
-Posting goes through the official LinkedIn API with your own developer app, never through a password login, scraping or a browser robot. It does not read direct messages or send connection invitations. API keys stay in the OS keychain and go only to the AI provider you picked. There is no telemetry.
+Posting goes through the official LinkedIn API with your own developer app. The desktop command line can also read, like, comment and post in your own open browser after you approve each action; LinkedIn's terms restrict automated actions, so read the risk page. It never asks for your LinkedIn password. It does not read direct messages or send connection invitations. API keys stay in the OS keychain and go only to the AI provider you picked. There is no telemetry.
 
 Profile-Wrap is independent open source software (MIT) and is not affiliated with LinkedIn.
 

@@ -22,7 +22,7 @@ asks before it runs anything). Offline or switched off: say nothing.
 
 Read `${CLAUDE_PLUGIN_ROOT}/docs/references/compliance.md` before anything else. This package uses
 the official LinkedIn API only, through the user's own developer app. If a request conflicts with
-it (logging in to LinkedIn, driving a browser against it, reading messages, sending invitations,
+it (logging in to LinkedIn for them, driving a separate browser against it, reading messages, sending invitations,
 editing a profile, hiding automation), refuse that part and offer the draft-only alternative. If
 the user offers a LinkedIn login secret, stop and tell them it is never needed, never stored and
 never used.

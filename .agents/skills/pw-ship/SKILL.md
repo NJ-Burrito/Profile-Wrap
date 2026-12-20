@@ -9,7 +9,7 @@ Take a draft that passed its gate to a live post, safely, and keep an honest rec
 staged way: analyse the ask, look up before improvising, plan with file checkpoints, run, review
 against the request. The ledger is the checkpoint: `published/ledger.jsonl`.
 
-The command is `profile-wrap` (install with `uv tool install https://github.com/NJ-Burrito/Profile-Wrap/releases/download/v0.6.1/profile_wrap-0.6.1-py3-none-any.whl`, or from the release; check with `profile-wrap --version`).
+The command is `profile-wrap` (install with `uv tool install https://github.com/NJ-Burrito/Profile-Wrap/releases/download/v0.7.0/profile_wrap-0.7.0-py3-none-any.whl`, or from the release; check with `profile-wrap --version`).
 
 ## First step: update check
 
@@ -21,8 +21,9 @@ asks before it runs anything). Offline or switched off: say nothing.
 
 Read `references/compliance.md` in this skill folder before anything else. Posting goes through
 the official LinkedIn API on the user's own developer app, nothing else. Refuse any request to log
-in to LinkedIn, drive a browser against it, read or send messages, send invitations, edit the
-profile, or hide automation, and offer the draft-only alternative. If the user offers a LinkedIn
+in to LinkedIn for them, open a separate or hidden browser on it, read or send messages, send
+invitations, edit the profile, or hide automation, and offer the draft-only alternative. The user's
+own open browser is a separate lane with its own rules: `pw-browser`. If the user offers a LinkedIn
 login secret, tell them it is never needed and never stored.
 
 ## Human gates (never skipped, never done for the user)

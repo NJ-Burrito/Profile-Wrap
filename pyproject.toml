@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "profile_wrap"
-version = "0.6.1"
-description = "A fact-gated, compliance-first LinkedIn content pipeline for Claude Code (official API only)."
+version = "0.7.0"
+description = "A fact-gated LinkedIn content pipeline for Claude Code: official API posting, and your own browser on your yes."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
@@ -26,6 +26,7 @@ classifiers = [
 ]
 dependencies = [
   "tzdata; sys_platform == 'win32'",
+  "uiautomation>=2.0.29; sys_platform == 'win32'",
 ]
 
 [project.optional-dependencies]

@@ -5,7 +5,7 @@ drafts that must pass deterministic gates, builds the visuals, and posts only af
 on the local review board. It uses the official LinkedIn API through your own developer app and nothing else.
 This project is independent and not affiliated with LinkedIn.
 
-This folder is the Codex plugin. It carries the same five capabilities as the Claude Code plugin, as
+This folder is the Codex plugin. It carries the same six capabilities as the Claude Code plugin, as
 portable Agent Skills (`SKILL.md` with `name` and `description`):
 
 | Skill | What it does |
@@ -15,8 +15,9 @@ portable Agent Skills (`SKILL.md` with `name` and `description`):
 | `pw-write` | write a draft and pass the gates (facts, style, Arabic hygiene) |
 | `pw-visuals` | slides, GIF and banner, with the visual checks |
 | `pw-ship` | review, Allow, queue, post and report; every refusal explained |
+| `pw-browser` | read LinkedIn in your own open browser; like, comment, reply or post when you approve that one action (Windows) |
 
-The skills call the `profile-wrap` command line, so install it first (`uv tool install https://github.com/NJ-Burrito/Profile-Wrap/releases/download/v0.6.1/profile_wrap-0.6.1-py3-none-any.whl`).
+The skills call the `profile-wrap` command line, so install it first (`uv tool install https://github.com/NJ-Burrito/Profile-Wrap/releases/download/v0.7.0/profile_wrap-0.7.0-py3-none-any.whl`).
 There are no hooks in this plugin. The optional read-only MCP server (`profile-wrap-mcp`) is configured
 in `config.toml`; see `docs/CODEX.md` in the repository.
 

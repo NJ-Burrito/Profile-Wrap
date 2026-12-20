@@ -56,7 +56,8 @@ def lint_text(text: str, rel: str) -> list[Violation]:
                 add("api-endpoint", i, "socialActions exists only in the experimental extra")
     if R.LINKEDIN_DOMAIN.search(text):
         for i, line in enumerate(lines):
-            if R.AUTOMATION_LIB.search(line):
+            lib = R.OTHER_BROWSER_LIB if rel.startswith(R.BROWSER_PKG) else R.AUTOMATION_LIB
+            if lib.search(line):
                 add("browser-linkedin", i, "browser automation in a file that names linkedin.com")
                 break
     return out

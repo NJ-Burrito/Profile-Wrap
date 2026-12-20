@@ -29,7 +29,7 @@
 **Install (Claude Code plugin, one line):**
 
 ```bash
-uv tool install https://github.com/NJ-Burrito/Profile-Wrap/releases/download/v0.6.1/profile_wrap-0.6.1-py3-none-any.whl && claude plugin marketplace add NJ-Burrito/Profile-Wrap && claude plugin install profile-wrap@profile-wrap
+uv tool install https://github.com/NJ-Burrito/Profile-Wrap/releases/download/v0.7.0/profile_wrap-0.7.0-py3-none-any.whl && claude plugin marketplace add NJ-Burrito/Profile-Wrap && claude plugin install profile-wrap@profile-wrap
 ```
 
 Or [download the desktop app](https://github.com/NJ-Burrito/Profile-Wrap/releases/latest). All four ways: [Pick how you want it](#pick-how-you-want-it-all-free-).
@@ -99,7 +99,7 @@ A ChatGPT or Claude chat subscription is not a key and does not work on its own.
 
 ## 🧩 Plugin
 
-Needs [uv](https://docs.astral.sh/uv/) once: `uv tool install https://github.com/NJ-Burrito/Profile-Wrap/releases/download/v0.6.1/profile_wrap-0.6.1-py3-none-any.whl`
+Needs [uv](https://docs.astral.sh/uv/) once: `uv tool install https://github.com/NJ-Burrito/Profile-Wrap/releases/download/v0.7.0/profile_wrap-0.7.0-py3-none-any.whl`
 
 Claude Code, type these two lines:
 
@@ -127,7 +127,7 @@ Get them on [Smithery](https://smithery.ai/skills), or copy the [`.agents/skills
 8 tools: check your setup, see your calendar, draft a post, check facts, read your board, and post only what you allowed. Needs [uv](https://docs.astral.sh/uv/).
 
 ```
-claude mcp add profile-wrap -- uvx --from https://github.com/NJ-Burrito/Profile-Wrap/releases/download/v0.6.1/profile_wrap_mcp-0.6.1-py3-none-any.whl --with https://github.com/NJ-Burrito/Profile-Wrap/releases/download/v0.6.1/profile_wrap-0.6.1-py3-none-any.whl profile-wrap-mcp
+claude mcp add profile-wrap -- uvx --from https://github.com/NJ-Burrito/Profile-Wrap/releases/download/v0.7.0/profile_wrap_mcp-0.7.0-py3-none-any.whl --with https://github.com/NJ-Burrito/Profile-Wrap/releases/download/v0.7.0/profile_wrap-0.7.0-py3-none-any.whl profile-wrap-mcp
 ```
 
 Other apps: [MCP guide](docs/MCP.md). Also on the [MCP Registry](https://registry.modelcontextprotocol.io) and graded A on mcprush:
@@ -160,6 +160,14 @@ Stuck? [Step-by-step guide with pictures of what you will see](docs/INSTALL-DESK
 
 👆 The desktop app (left) and your board (right). Allow, Reject or Improve. Every post waits here until you say go.
 
+## ✨ New in 0.7
+
+**It works in your own browser (Windows).** Your assistant can read the LinkedIn page you have open, and like, comment, reply or post there. It asks you first, every time.
+
+⚠️ LinkedIn's rules restrict automated actions, comments and likes included. It may limit or close your account. This is on by default. [The risk page](docs/TERMS-AND-RISK.md) says what that means and how to switch it off, or just tell your assistant to switch it off.
+
+**The desktop app plans your week.** One button adds the open days, the decision card says when a post goes out, and the app stays next to the clock when you close the window.
+
 ## ✨ New in 0.6
 
 A new look. The rule is the same: nothing posts until you tap Allow.
@@ -185,7 +193,9 @@ A new look. The rule is the same: nothing posts until you tap Allow.
 
 🌍 Works in English and Arabic
 
-🔎 Reads only through LinkedIn's official way in. The old optional readers (third-party tools and public pages) were removed in 0.4.0.
+🔎 Reads through LinkedIn's official way in, or the LinkedIn page open in your own browser (Windows)
+
+💬 Likes, comments and replies in your own browser, one at a time, when you say yes
 
 ## Is it safe?
 
@@ -195,7 +205,9 @@ A new look. The rule is the same: nothing posts until you tap Allow.
 
 📭 It never reads your private messages
 
-🛑 Nothing goes out unless you tap Allow
+🛑 No post goes out unless you tap Allow, and no like or comment unless you say yes to it
+
+⚠️ Likes, comments and posts in your browser are a risk to your LinkedIn account. You can [switch them off](docs/TERMS-AND-RISK.md)
 
 🆓 Free, and you can stop it any time
 

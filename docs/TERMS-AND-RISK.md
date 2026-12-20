@@ -25,15 +25,25 @@ Your own LinkedIn account, your own developer app and your own decisions are inv
 
 ### Reading other people's posts
 
-- Removed in 0.4.0. Profile-Wrap reads only through the official API: your own posts, comments and metrics where LinkedIn's self-serve scopes allow it. It does not scrape, search the open web or open public LinkedIn pages for anyone else's posts. To use someone else's post, open it on LinkedIn and paste the part you need.
+- The third-party and public-page readers were removed in 0.4.0. Since 0.7.0 Profile-Wrap can read the LinkedIn page you have open in your own browser, other people's posts included, one page at a time. It does not collect profiles or pages in bulk.
 
 ### Likes
 
-- Off by default for the same reason as comments.
+- Through the API: off by default for the same reason as comments.
+
+### Your own browser (on by default since 0.7.0, Windows)
+
+- `profile-wrap browser` reads the LinkedIn tab you have open, and can like, comment, reply or post a text draft in it
+  after you say yes to that one action.
+- The same User Agreement section (8.2, read 2026-10-10) bars "bots or other unauthorized automated methods" for comments,
+  likes and posts. Your yes before each action does not change what the text says. LinkedIn may limit or close your account.
+- Ceilings a day: 10 likes, and 10 comments and replies (3 by default), at least 60 seconds apart. They keep the load low.
+  They are not a promise that LinkedIn accepts it.
+- Turn it off: `profile-wrap config set browser.enabled false`. Reading only: `profile-wrap config set browser.actions false`.
 
 ## What the package never does
 
-No sign-in handling, no browser against linkedin.com, no reading of other people's pages, no message reading, no invitation sending, no profile editing, no disguise. See `docs/references/compliance.md`.
+No sign-in handling, no separate or hidden browser against linkedin.com, no message reading, no following or connecting, no invitation sending, no profile editing, no disguise. See `docs/references/compliance.md`.
 
 ## How acknowledgements work
 

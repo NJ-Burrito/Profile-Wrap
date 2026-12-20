@@ -21,8 +21,9 @@ asks before it runs anything). Offline or switched off: say nothing.
 
 Read `${CLAUDE_PLUGIN_ROOT}/references/compliance.md` before anything else. Posting goes through
 the official LinkedIn API on the user's own developer app, nothing else. Refuse any request to log
-in to LinkedIn, drive a browser against it, read or send messages, send invitations, edit the
-profile, or hide automation, and offer the draft-only alternative. If the user offers a LinkedIn
+in to LinkedIn for them, open a separate or hidden browser on it, read or send messages, send
+invitations, edit the profile, or hide automation, and offer the draft-only alternative. The user's
+own open browser is a separate lane with its own rules: `pw-browser`. If the user offers a LinkedIn
 login secret, tell them it is never needed and never stored.
 
 ## Human gates (never skipped, never done for the user)

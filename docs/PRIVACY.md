@@ -1,13 +1,14 @@
 # Profile-Wrap privacy policy
 
-Last updated: 2026-10-20. Applies to Profile-Wrap (the `profile-wrap` command line, desktop app and Claude Code and Codex
+Last updated: 2026-12-20. Applies to Profile-Wrap (the `profile-wrap` command line, desktop app and Claude Code and Codex
 plugins) and `profile-wrap-mcp`. Profile-Wrap is an independent open source project (MIT). It is not affiliated with LinkedIn, Anthropic or OpenAI.
 
 ## Short version
 
 - Your drafts, facts, ledger, board data and settings stay in your own workspace folder on your own machine.
 - API keys live in the operating system keychain only, and are sent only to the provider you chose.
-- LinkedIn is reached only through the official LinkedIn API, with your own developer app and your own token.
+- LinkedIn is reached through the official LinkedIn API with your own developer app and token, and, on Windows, through the
+  LinkedIn tab you have open in your own browser (on by default, one setting turns it off).
 - There is no telemetry, no analytics, no account with us and no server of ours. The maintainers receive nothing.
 - The only other call is an optional, anonymous check of GitHub for a newer release (see "Update check"); you can turn it off.
 
@@ -32,16 +33,19 @@ Profile-Wrap service because there is none.
 ## What goes to the AI provider you chose
 
 When you ask for a draft or a score, the text of that request is sent to your chosen provider: the topic, the style
-rules, and the verified facts needed for that draft. The provider's own terms and privacy policy apply to that data. Choose
+rules, and the verified facts needed for that draft. If an assistant uses `profile-wrap browser`, the text of the LinkedIn
+page it read goes to that assistant too, with the names and words of the people on the page. The provider's own terms and privacy policy apply to that data. Choose
 `ollama` to keep requests on your machine. Profile-Wrap sends nothing else to a provider.
 
 ## LinkedIn data
 
 - Publishing and your own account use only LinkedIn's official API, with a developer app you create and own (see
   `docs/linkedin-app-setup.md`). The access token is stored on your machine and used only to publish posts you approved.
-- It does not log in to LinkedIn with a password, drive a browser against LinkedIn, read direct messages, send
+- It does not log in to LinkedIn with a password, open a separate browser against LinkedIn, read direct messages, send
   connection invitations or hide automation.
-- It does not read other people's posts: no scraping, no search service, no public pages. Only the official API is used.
+- `profile-wrap browser` reads the LinkedIn tab you have in front, other people's posts included, and nothing on any other
+  site. Message pages are refused and the message panel is cut out. Page text is printed to whoever ran the command and is
+  not stored; the comments you approve are kept in `published/comments.jsonl` in your workspace.
 - A post is published only after you press Allow on the review board. The MCP tool `post_allowed` can post only a draft
   that already has that board Allow.
 

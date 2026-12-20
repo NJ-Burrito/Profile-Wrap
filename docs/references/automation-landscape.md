@@ -56,7 +56,7 @@ Ban rates quoted by commercial sources are unverified and are not cited here as 
 
 ## How this package is positioned
 
-1. **Official API only.** Nothing in this package logs in as a member, reads session tokens, or drives a browser. An approved Community Management API app is the only route that could post comments or reactions. Until one is approved, the package works in draft mode.
+1. **Official API, or the user's own open browser.** Nothing in this package logs in as a member, reads session tokens, or opens a separate browser. An approved Community Management API app is the only authorized route for comments or reactions. Since 0.7.0 the own-browser lane can also do them, one approved action at a time; that is automation in the sense of the User Agreement and carries its risk.
 2. **Draft first.** Every comment or reaction starts as a draft file for review.
 3. **Human gates.** A person approves each action before it is sent. The package does not schedule unattended engagement.
 4. **No disguise.** The package does not hide that it is software, does not rotate identities or networks, and does not try to avoid LinkedIn's detection systems.

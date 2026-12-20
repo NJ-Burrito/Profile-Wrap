@@ -9,6 +9,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 - Windows: the desktop app updates itself. **Update now** downloads the release, checks its size and SHA-256 against GitHub, runs the new version's self-test, swaps the folder and reopens. The old version stays as `Profile-Wrap-previous` and comes back by itself if the new one does not open. Settings has **Check for updates**.
 - The app opens with a short animation of its own logo (1.25 s, once per launch; any key or click skips it; reduced motion gets a short fade).
+- The Windows app, its window, its taskbar button and its tray icon carry the Profile-Wrap logo, sharp at every size.
 - Ctrl+R and F5 refresh the current screen, also inside the board, which keeps its tab.
 
 ### Fixed

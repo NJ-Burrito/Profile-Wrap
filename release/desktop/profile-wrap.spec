@@ -14,6 +14,9 @@ datas = [(os.path.join(ROOT, d), d) for d in DATA_DIRS if os.path.isdir(os.path.
 # the package's own non-code files (the review board's page and strings, visuals data): the board 500s without them
 datas += collect_data_files("profile_wrap")
 
+# the program, its window and its taskbar button; gui_assets/app.ico is drawn from gui_assets/mark.svg at every size
+ICON = os.path.join(ROOT, "gui_assets", "app.ico") if sys.platform == "win32" else None
+
 hiddenimports = collect_submodules("profile_wrap") + ["keyring.backends"]
 if sys.platform == "win32":
     hiddenimports += ["keyring.backends.Windows", "tzdata"]
@@ -37,6 +40,7 @@ exe = EXE(
     [],
     exclude_binaries=True,
     name="Profile-Wrap",
+    icon=ICON,
     console=True,   # keeps --selftest output visible; the GUI window is separate
     upx=False,
 )
@@ -47,6 +51,7 @@ app_exe = EXE(
     [],
     exclude_binaries=True,
     name="Profile-Wrap-App",
+    icon=ICON,
     console=False,
     upx=False,
 )

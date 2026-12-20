@@ -28,6 +28,9 @@ def _ensure_workspace() -> None:
 
 def main() -> int:
     multiprocessing.freeze_support()
+    from profile_wrap import selfupdate
+    if sys.argv[1:2] == [selfupdate.FLAG]:  # this copy finishes an update for the app that just closed
+        return selfupdate.finish(sys.argv[2:])
     argv = _argv(sys.argv[1:])
     if argv == ["gui"]:
         try:

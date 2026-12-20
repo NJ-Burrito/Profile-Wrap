@@ -20,7 +20,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from .. import __version__
 from .. import config as config_mod
-from .. import i18n, paths, updates
+from .. import i18n, paths, selfupdate, updates
 from ..board import security as board_security
 from ..board.security import CSP, host_allowed, origin_allowed, token_ok
 from ..board.server import FAMILY_RE
@@ -32,7 +32,7 @@ SCREENS: Dict[str, str] = {"/": "home", "/board": "board", "/providers": "provid
 TITLES = {"home": "Home", "board": "Board", "providers": "Providers", "build": "Build", "settings": "Settings",
           "connect": "Connect LinkedIn"}
 ASSET_TYPES = {"gui.css": "text/css; charset=utf-8", "gui.js": "text/javascript; charset=utf-8",
-               "mark.svg": "image/svg+xml",
+               "mark.svg": "image/svg+xml", "intro.css": "text/css; charset=utf-8",
                "nj-signature.js": "text/javascript; charset=utf-8", "nj-signature.css": "text/css; charset=utf-8", "i18n/en.json": "application/json; charset=utf-8",
                "i18n/ar.json": "application/json; charset=utf-8"}
 MAX_BODY = 20000
@@ -68,6 +68,7 @@ class GuiApp:
         self.signin: Any = None
         self.update_enabled = False   # set by window.run: only a real app window asks GitHub
         self.quit = threading.Event()
+        self.installer = selfupdate.Installer(self.quit.set)
         self.lock = threading.Lock()
 
     # ----------------------------------------------------------- helpers
@@ -128,12 +129,12 @@ class GuiApp:
         css = "\n".join(faces) + ("\n:root{" + "".join(vars_) + "}\n" if vars_ else "\n")
         return css.encode("utf-8")
 
-    def page(self, screen: str) -> bytes:
+    def page(self, screen: str, intro: bool = False) -> bytes:
         html = (assets_dir() / "index.html").read_text(encoding="utf-8")
         lang = self.lang()
         return (html.replace("__TOKEN__", self.token).replace("__SCREEN__", screen)
                 .replace("__TITLE__", TITLES[screen]).replace("__VERSION__", __version__)
-                .replace("__LANG__", lang).replace("__DIR__", i18n.dir_of(lang))).encode("utf-8")
+                .replace("__INTRO__", "intro" if intro else "").replace("__LANG__", lang).replace("__DIR__", i18n.dir_of(lang))).encode("utf-8")
 
     def start_signin(self) -> Dict[str, Any]:
         from ..linkedin import connect
@@ -188,6 +189,8 @@ class GuiApp:
             return logic.settings_view(self.ws, self.cfg())
         if path == "/api/update":
             return updates.web_status(self.ws, self.update_enabled)
+        if path == "/api/update/job":
+            return selfupdate.read_job()
         if path == "/api/connect":
             return logic.connect_view(self.ws, self.cfg(), self.signin)
         if path == "/api/connect/signin":
@@ -248,6 +251,15 @@ class GuiApp:
             self.ws = new
             self._doctor_cache = None
             return logic.settings_view(self.ws, self.cfg())
+        if path == "/api/update/check":
+            return updates.web_check(ws, self.update_enabled)
+        if path == "/api/update/install":
+            try:
+                return self.installer.start(updates.status(workspace=ws, network=False))
+            except selfupdate.UpdateError as exc:
+                raise GuiError(str(exc), 409) from None
+        if path == "/api/update/seen":
+            return selfupdate.write_job(seen=True)
         if path in ("/api/update/skip", "/api/update/later"):
             return updates.web_action(path.rsplit("/", 1)[1], ws)
         if path == "/api/quit":
@@ -258,6 +270,7 @@ class GuiApp:
 
 class _Server(ThreadingHTTPServer):
     daemon_threads = True
+    request_queue_size = 128  # the default 5 refuses files on Windows when a page asks for all of them at once
     allow_reuse_address = False
 
 
@@ -282,6 +295,11 @@ class GuiServer:
     @property
     def launch_url(self) -> str:
         return f"{self.url}?t={self.token}"
+
+    @property
+    def opening_url(self) -> str:
+        """The launch address that also plays the opening; the app window uses it once."""
+        return self.launch_url + "&intro=1"
 
     def start_background(self) -> "GuiServer":
         self._thread = threading.Thread(target=self.httpd.serve_forever, kwargs={"poll_interval": 0.1},
@@ -399,7 +417,7 @@ def _make_handler(app: GuiApp):
                     extra = {"Content-Security-Policy": f"{CSP}; frame-src http://127.0.0.1:{origin.port}"}
                 except GuiError:
                     extra = None  # no workspace config: the screen explains it, nothing to frame
-            self.send_bytes(200, app.page(screen), "text/html; charset=utf-8", extra)
+            self.send_bytes(200, app.page(screen, parse_qs(url.query).get("intro") == ["1"]), "text/html; charset=utf-8", extra)
 
         def do_POST(self) -> None:
             if not self._host_ok():

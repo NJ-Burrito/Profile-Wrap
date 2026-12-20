@@ -234,6 +234,11 @@
       allowArmed ? h("div", { class: "sub", text: t("actions.allow.hint") }) : null);
   }
   function state_worker() { return !(S.state && S.state.worker === false); }
+  function reloadBoard() {
+    if (!FRAMED) { location.reload(); return; }
+    window.parent.postMessage("pw-refreshing", "*");  // the hub plays the short animation over this frame
+    setTimeout(() => location.reload(), 200);
+  }
   function refreshDetailBox() { const box = document.getElementById("detail"); if (box) box.replaceChildren(detailView()); }
   async function act(d, action) {
     const note = (S.notes[d.slug] || "").trim();
@@ -372,6 +377,10 @@
     await loadStrings(lang === "ar" ? "ar" : "en");
     if (FRAMED) document.querySelectorAll("#lang, label[for=lang]").forEach((el) => { el.hidden = true; });
     document.getElementById("lang").addEventListener("change", async (e) => { localStorage.setItem("profile_wrapLang", e.target.value); await loadStrings(e.target.value); render(); });
+    document.addEventListener("keydown", (e) => {  // Ctrl+R and F5 also where the app's window has no reload key of its own
+      if (e.code === "F5" || (e.ctrlKey && !e.altKey && !e.shiftKey && e.code === "KeyR")) { e.preventDefault(); reloadBoard(); }
+    });
+    window.addEventListener("message", (e) => { if (FRAMED && e.source === window.parent && e.data === "pw-refresh") reloadBoard(); });
     window.addEventListener("hashchange", () => { const id = location.hash.slice(1); if (TABS.includes(id) && id !== S.tab) { S.tab = id; render(); enter(document.getElementById("view")); loadTab(); } });
     await refresh(true);
     api("/api/update").then((r) => { if (r.code === 200) { S.update = r.body; renderBanners(); } }).catch(() => {});

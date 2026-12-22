@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8" />
+<title>Hook photo template</title>
+<!-- One picture, understood in one glance. Copy to drafts/<slug>/slides.html, put the picture beside it as photo.png, then
+     profile-wrap render <slug>: out/slide-01.png is the post image (meta.json: format "image", assets ["slide-01.png"]).
+     The words are real text drawn here, never by the image generator. Recipe: skills/pw-visuals/references/hook-photo.md.
+     For an Arabic post set lang="ar" dir="rtl". -->
+<style>
+  :root { --c-title: #ffffff; --c-main: #ffe500; --c-edge: #0b0b0b; --c-note: #141413; }
+  @page { size: 1080px 1350px; margin: 0; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  .slide { position: relative; width: 1080px; height: 1350px; overflow: hidden; background: var(--c-edge); }
+  .photo { position: absolute; inset: 0; width: 1080px; height: 1350px; object-fit: cover; }
+  h1 { position: absolute; top: 40px; left: 40px; right: 40px; text-align: center; font-family: var(--brand-sans, system-ui, sans-serif);
+       font-weight: 700; font-size: 108px; line-height: 1.15; color: var(--c-title); -webkit-text-stroke: 14px var(--c-edge); paint-order: stroke fill; }
+  h1 b { display: block; color: var(--c-main); }
+  /* Place the note's words inside the blank note of your picture: move, size and tilt these four values. */
+  .note { position: absolute; left: 756px; top: 606px; width: 270px; transform: rotate(11deg); text-align: center;
+          font-family: var(--brand-sans, system-ui, sans-serif); font-weight: 700; font-size: 64px; line-height: 1.25; color: var(--c-note); }
+  .sign { position: absolute; right: 48px; bottom: 44px; font-family: var(--brand-sans, system-ui, sans-serif); font-weight: 700; font-size: 34px;
+          color: var(--c-title); -webkit-text-stroke: 6px var(--c-edge); paint-order: stroke fill; }
+  [dir="rtl"] h1, [dir="rtl"] .note { font-family: var(--brand-arabic, var(--brand-sans, sans-serif)); line-height: 1.3; }
+</style>
+</head>
+<body>
+<section class="slide">
+  <img class="photo" src="photo.png" alt="" />
+  <h1>Your agent <b>two hours in</b></h1>
+  <div class="note">Never delete</div>
+  <div class="sign">Your Name</div>
+</section>
+</body>
+</html>

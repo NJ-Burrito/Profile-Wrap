@@ -66,6 +66,9 @@ Your angle must differ from each of these. If the list shows an angle, do not re
    - `text`: nothing more.
    - `slides`: `{{draft_dir}}/slides.html` from the template in `brand-kit/templates/`, one point per slide,
      few words, large type, vector icons from `brand/icons/` (no emoji glyphs on slides).
+   - `image`: `{{draft_dir}}/slides.html` from `brand-kit/templates/hook-photo.html` (one slide), `assets` in `meta.json` set to
+     `["slide-01.png"]`, and `{{draft_dir}}/picture.md`: the image brief by `skills/pw-visuals/references/hook-photo.md`. You cannot
+     make the picture: say in your report that `photo.png` is missing. Title and note together are 8 words at most.
    - `gif`: `{{project_dir}}/index.html` as one seamless loop of 8 to 10 seconds at {{canvas_w}}x{{canvas_h}},
      deterministic (no `Math.random`, no `Date`, no network except the pinned library the template loads),
      and `{{project_dir}}/shot-plan.json` with the beats and the palette. Fonts only through the project's

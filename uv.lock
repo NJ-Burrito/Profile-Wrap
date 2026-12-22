@@ -1081,7 +1081,7 @@ wheels = [
 
 [[package]]
 name = "profile-wrap"
-version = "0.8.0"
+version = "0.8.1"
 source = { editable = "." }
 dependencies = [
     { name = "tzdata", marker = "sys_platform == 'win32'" },

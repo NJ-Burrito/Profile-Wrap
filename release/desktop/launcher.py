@@ -24,6 +24,15 @@ def _ensure_workspace() -> None:
     ws = cli.resolve_workspace(argparse.Namespace(workspace=None, profile=None))
     if not config.config_path(ws).is_file():
         cli.main(["init", "--demo", "--yes", "--workspace", str(ws)])
+    if not config.config_path(ws).is_file():
+        raise RuntimeError(f"no workspace could be created in {ws}")
+
+
+def _report(message: str) -> None:
+    print(message, file=sys.stderr)
+    if sys.platform == "win32" and sys.stderr is None:  # the windowed exe has no console: say it on screen
+        import ctypes
+        ctypes.windll.user32.MessageBoxW(None, message, "Profile-Wrap", 0x10)
 
 
 def main() -> int:
@@ -35,8 +44,9 @@ def main() -> int:
     if argv == ["gui"]:
         try:
             _ensure_workspace()
-        except Exception as exc:  # noqa: BLE001 - the window still opens; it explains the problem
-            print(f"Profile-Wrap: could not prepare a workspace ({exc})", file=sys.stderr)
+        except Exception as exc:  # noqa: BLE001 - without a workspace there is no window to explain it
+            _report(f"Profile-Wrap could not prepare a workspace: {exc}")
+            return 1
     from profile_wrap.cli import main as cli_main
     return cli_main(argv)
 

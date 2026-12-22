@@ -210,7 +210,7 @@ def _doctor_fix(result: dict, assume_yes: bool) -> List[str]:
 def cmd_init(args: argparse.Namespace) -> int:
     try:
         if args.demo:
-            summary = init_wizard.init_demo(Path(args.dir) if args.dir else None)
+            summary = init_wizard.init_demo(Path(args.dir or args.workspace) if args.dir or args.workspace else None)
         elif args.section:
             ws = resolve_workspace(args)
             if not args.answers:

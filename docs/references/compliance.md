@@ -64,7 +64,7 @@ Counters come from one append-only log shared by API-posted and hand-posted item
 Each needs a typed acknowledgement stored with the date and the hash of this file and `TERMS-AND-RISK.md`:
 
 1. **Unattended posting** (`posting.mode = api_scheduled`). The API Terms restrict using the APIs to automate posting; whether that reaches a scheduled post to your own account is not defined in the text. You carry the risk.
-2. **API comments and replies** (experimental extra only). The User Agreement restricts bots that comment or like. The route is undocumented and may be closed.
+2. **API comments and replies** (experimental extra only). The User Agreement restricts bots that comment or like. The route is undocumented and may be closed. The `comments_due` job sends a comment you approved at the time you gave it, with nobody at the keyboard. That is automated commenting in the sense of the User Agreement, and LinkedIn may limit or close your account for it. One comment per run, within the ceilings above.
 3. **Likes.**
 
 The third-party reading services and the public-page reader were removed in 0.4.0. Reading goes through the official API, or through your own open browser as described above.

@@ -29,7 +29,7 @@
 **Install (Claude Code plugin, one line):**
 
 ```bash
-uv tool install https://github.com/NJ-Burrito/Profile-Wrap/releases/download/v0.7.0/profile_wrap-0.7.0-py3-none-any.whl && claude plugin marketplace add NJ-Burrito/Profile-Wrap && claude plugin install profile-wrap@profile-wrap
+uv tool install https://github.com/NJ-Burrito/Profile-Wrap/releases/download/v0.8.0/profile_wrap-0.8.0-py3-none-any.whl && claude plugin marketplace add NJ-Burrito/Profile-Wrap && claude plugin install profile-wrap@profile-wrap
 ```
 
 Or [download the desktop app](https://github.com/NJ-Burrito/Profile-Wrap/releases/latest). All four ways: [Pick how you want it](#pick-how-you-want-it-all-free-).
@@ -99,7 +99,7 @@ A ChatGPT or Claude chat subscription is not a key and does not work on its own.
 
 ## 🧩 Plugin
 
-Needs [uv](https://docs.astral.sh/uv/) once: `uv tool install https://github.com/NJ-Burrito/Profile-Wrap/releases/download/v0.7.0/profile_wrap-0.7.0-py3-none-any.whl`
+Needs [uv](https://docs.astral.sh/uv/) once: `uv tool install https://github.com/NJ-Burrito/Profile-Wrap/releases/download/v0.8.0/profile_wrap-0.8.0-py3-none-any.whl`
 
 Claude Code, type these two lines:
 
@@ -127,7 +127,7 @@ Get them on [Smithery](https://smithery.ai/skills), or copy the [`.agents/skills
 8 tools: check your setup, see your calendar, draft a post, check facts, read your board, and post only what you allowed. Needs [uv](https://docs.astral.sh/uv/).
 
 ```
-claude mcp add profile-wrap -- uvx --from https://github.com/NJ-Burrito/Profile-Wrap/releases/download/v0.7.0/profile_wrap_mcp-0.7.0-py3-none-any.whl --with https://github.com/NJ-Burrito/Profile-Wrap/releases/download/v0.7.0/profile_wrap-0.7.0-py3-none-any.whl profile-wrap-mcp
+claude mcp add profile-wrap -- uvx --from https://github.com/NJ-Burrito/Profile-Wrap/releases/download/v0.8.0/profile_wrap_mcp-0.8.0-py3-none-any.whl --with https://github.com/NJ-Burrito/Profile-Wrap/releases/download/v0.8.0/profile_wrap-0.8.0-py3-none-any.whl profile-wrap-mcp
 ```
 
 Other apps: [MCP guide](docs/MCP.md). Also on the [MCP Registry](https://registry.modelcontextprotocol.io) and graded A on mcprush:
@@ -159,6 +159,14 @@ Stuck? [Step-by-step guide with pictures of what you will see](docs/INSTALL-DESK
 | ![The redesigned desktop app: stat tiles, the next-post card and the health list on Home](docs/assets/gui.png) | ![The redesigned review board: post cards with status stripes and the Allow, Reject and Improve buttons](docs/assets/board.png) |
 
 👆 The desktop app (left) and your board (right). Allow, Reject or Improve. Every post waits here until you say go.
+
+## ✨ New in 0.8
+
+**Quiet on Windows.** All scheduled jobs share one hidden task instead of one each. Nothing pops up on top of your work, and nothing takes the focus.
+
+**The desktop app updates itself.** Press Update now: it checks the download, tries the new version, swaps it in and reopens. If the new one does not open, the old one comes back.
+
+**Ready for Claude Sonnet 5.6**, and a short draft no longer comes back empty.
 
 ## ✨ New in 0.7
 

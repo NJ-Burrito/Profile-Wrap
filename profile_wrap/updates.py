@@ -157,6 +157,18 @@ def clean_text(text: str, max_line: int = 200, max_total: int = 2000) -> str:
     return out[:max_total].rstrip() + (" ..." if len(out) > max_total else "")
 
 
+def _assets(rows: Any) -> List[Dict[str, Any]]:
+    """The files of a release that the desktop app may install: name, size, address and the hash GitHub publishes."""
+    out = []
+    base = _override_base(os.environ)
+    for a in rows if isinstance(rows, list) else []:
+        url = str(a.get("browser_download_url") or "") if isinstance(a, dict) else ""
+        if url.startswith(URL_PREFIX + "releases/download/") or (base and url.startswith(base + "/")):
+            out.append({"name": str(a.get("name") or "")[:120], "size": a.get("size") if isinstance(a.get("size"), int) else 0,
+                        "url": url, "digest": str(a.get("digest") or "").lower()})
+    return out
+
+
 def _slim(rel: Mapping[str, Any]) -> Optional[Dict[str, Any]]:
     tag = str(rel.get("tag_name") or "")
     if rel.get("draft") or parse_version(tag) is None:
@@ -167,7 +179,7 @@ def _slim(rel: Mapping[str, Any]) -> Optional[Dict[str, Any]]:
     return {"tag": tag, "name": clean_text(str(rel.get("name") or tag), 120, 120).replace("\n", " "),
             "body": clean_text(str(rel.get("body") or ""), 1000, 20000),
             "url": url, "prerelease": bool(rel.get("prerelease")),
-            "published": str(rel.get("published_at") or "")}
+            "published": str(rel.get("published_at") or ""), "assets": _assets(rel.get("assets"))}
 
 
 def parse_releases(payload: Any) -> List[Dict[str, Any]]:
@@ -427,6 +439,9 @@ def public_status(st: Mapping[str, Any]) -> Dict[str, Any]:
     m = dict(out["method"])
     m.pop("argv", None)
     out["method"] = m
+    from . import selfupdate
+    out["installable"] = selfupdate.installable(st)
+    out["news"] = [{k: v for k, v in r.items() if k != "assets"} for r in st.get("news", [])]
     return out
 
 
@@ -477,6 +492,11 @@ def web_status(workspace: Optional[Path], enabled: bool) -> Dict[str, Any]:
         threading.Thread(target=toast_once, args=(st, workspace), name="profile-wrap-update-toast",
                          daemon=True).start()
     return public_status(st)
+
+
+def web_check(workspace: Optional[Path], enabled: bool) -> Dict[str, Any]:
+    """The "Check for updates" button: ask now, ignoring the one-hour cache."""
+    return public_status(status(workspace=workspace, network=enabled, force=True))
 
 
 def web_action(action: str, workspace: Optional[Path]) -> Dict[str, Any]:

@@ -282,3 +282,4 @@ td { font-variant-numeric: tabular-nums; }
   .caption { font-size: 15.5px; }
   .reactions { font-size: 12.5px; }
 }
+.offscreen { position: fixed; inset-block-start: 0; inset-inline-start: 0; width: 1px; height: 1px; opacity: 0; }

@@ -11,7 +11,7 @@ from typing import Any, Dict, Mapping, Optional
 from .base import Provider, ProviderError, Result, Spec
 
 SPECS: Dict[str, Spec] = {s.id: s for s in (
-    Spec("anthropic", "Anthropic API", "anthropic", "https://api.anthropic.com", "claude-sonnet-5-5"),
+    Spec("anthropic", "Anthropic API", "anthropic", "https://api.anthropic.com", "claude-sonnet-5-6"),
     Spec("openai", "OpenAI", "openai_compat", "https://api.openai.com/v1", "gpt-4o-mini"),
     Spec("openrouter", "OpenRouter", "openai_compat", "https://openrouter.ai/api/v1", "openrouter/auto"),
     Spec("ollama", "Ollama (local)", "openai_compat", "http://localhost:11434/v1", "llama3.2",

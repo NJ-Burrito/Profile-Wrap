@@ -275,3 +275,12 @@ html[dir="rtl"] a:hover .arrow { transform: scaleX(-1) translateX(3px); }
 body.full .page-head { display: none; }
 body.full main { max-width: none; padding: 14px; }
 .board-frame { display: block; width: 100%; height: calc(100vh - 30px); border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+.update-run:not(:empty) { margin-block: 14px; }
+.update-run .bad { color: var(--bad); font-weight: 600; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.steps li { display: flex; align-items: center; gap: 10px; color: var(--muted); }
+.steps li::before { content: ""; flex: none; width: 22px; height: 5px; border-radius: 3px; background: var(--line-2); }
+.steps li.done::before { background: var(--ok); }
+.steps li.now { color: var(--ink); font-weight: 600; }
+.steps li.now::before { background: var(--accent); animation: step-now 900ms ease-in-out infinite alternate; }
+@keyframes step-now { from { opacity: .35; } to { opacity: 1; } }

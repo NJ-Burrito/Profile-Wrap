@@ -47,7 +47,8 @@ def default_steps(workspace: Path, cfg: dict) -> Steps:
 
     def _gate(slug: str) -> Tuple[bool, str]:
         p = subprocess.run([sys.executable, "-m", "profile_wrap", "gate", slug, "--workspace", str(workspace)],
-                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900)
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900,
+                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         lines = [ln for ln in (p.stdout + p.stderr).strip().splitlines() if ln.strip()]
         return p.returncode == 0, (lines[-1] if lines else "no output")[:240]
 

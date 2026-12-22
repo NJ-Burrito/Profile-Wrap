@@ -3,6 +3,32 @@
 All notable changes to Profile-Wrap. The format follows [Keep a Changelog](https://keepachangelog.com/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+## [0.8.0] - 2026-12-22
+
+### Added
+
+- `profile-wrap run-due`: runs every job that is due from one process, then exits.
+- Windows: the desktop app updates itself. **Update now** downloads the release, checks its size and SHA-256 against GitHub, runs the new version's self-test, swaps the folder and reopens. The old version stays as `Profile-Wrap-previous` and comes back by itself if the new one does not open. Settings has **Check for updates**.
+- The app opens with a short animation of its own logo (1.25 s, once per launch; any key or click skips it; reduced motion gets a short fade).
+- The Windows app, its window, its taskbar button and its tray icon carry the Profile-Wrap logo, sharp at every size.
+- Ctrl+R and F5 refresh the current screen, also inside the board, which keeps its tab.
+
+### Changed
+
+- The Anthropic API provider defaults to Claude Sonnet 5.6. A model you chose yourself stays.
+- New workspaces run the standard tier at effort `medium`, the starting point Anthropic gives for Sonnet 5.6. Existing workspaces keep their setting; `high` is still the better choice on Sonnet 5.5.
+- Windows: all scheduled jobs share one Task Scheduler entry instead of one each. The next `profile-wrap schedule install` replaces the old entries; `--only` and `remove --only` still work per job. The board keeps its own entry.
+
+### Fixed
+
+- The Anthropic API provider leaves room for the thinking that Claude 5 models always do, so a short draft no longer comes back empty, and an answer without text is reported as an error.
+- Windows: scheduled jobs no longer open a terminal window on top of your work. Notifications and 14 other calls started a console program without hiding it.
+- A screen of the desktop app no longer opens dead now and then on Windows: the local server queued 5 connections and refused the rest when a page asked for all its files at once.
+- The Windows release file carries its version in its name again.
+- The **Copy** button on the review board works inside the desktop app. The board sits in a frame that had no permission to write to the clipboard.
+
 ## [0.7.0] - 2026-12-20
 
 ### Added

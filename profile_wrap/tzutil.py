@@ -103,7 +103,8 @@ def detect_timezone() -> str:
         return env
     if sys.platform == "win32":
         try:
-            out = subprocess.run(["tzutil", "/g"], capture_output=True, text=True, timeout=10)
+            out = subprocess.run(["tzutil", "/g"], capture_output=True, text=True, timeout=10,
+                                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             return WINDOWS_TO_IANA.get(out.stdout.strip(), "UTC")
         except (OSError, subprocess.SubprocessError):
             return "UTC"

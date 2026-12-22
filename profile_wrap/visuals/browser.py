@@ -35,7 +35,8 @@ def _is_file(value: Optional[str]) -> Optional[Path]:
 
 def default_runner(cmd: List[str]) -> "tuple[int, str]":
     try:
-        p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=90)
+        p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=90,
+                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         return p.returncode, p.stdout
     except (OSError, subprocess.SubprocessError):
         return 1, ""

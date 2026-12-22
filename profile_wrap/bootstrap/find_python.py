@@ -59,7 +59,7 @@ def probe(cmd):
     try:
         out = subprocess.check_output(
             [exe] + cmd[1:] + ["-c", "import sys;print('%d.%d.%d' % sys.version_info[:3])"],
-            stderr=subprocess.STDOUT, timeout=20)
+            stderr=subprocess.STDOUT, timeout=20, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         parts = out.decode("ascii", "replace").strip().split(".")
         return (int(parts[0]), int(parts[1]), int(parts[2]))
     except (OSError, ValueError, IndexError, subprocess.SubprocessError):

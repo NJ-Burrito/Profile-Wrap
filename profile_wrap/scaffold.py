@@ -182,10 +182,11 @@ def _git_init(workspace: Path) -> str:
     if (workspace / ".git").exists():
         return "git repository already present"
     result = subprocess.run([git, "init", "-b", "main"], cwd=str(workspace), capture_output=True,
-                            text=True, timeout=60)
+                            text=True, timeout=60, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     if result.returncode != 0:
         result = subprocess.run([git, "init"], cwd=str(workspace), capture_output=True,
-                                text=True, timeout=60)
+                                text=True, timeout=60,
+                                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     return "git repository created" if result.returncode == 0 else \
         f"git init failed: {result.stderr.strip()[:120]}"
 

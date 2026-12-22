@@ -260,7 +260,7 @@
     api("/api/board/start", {}).then(function (s) {
       if (!s.running || !/^http:\/\/127\.0\.0\.1:\d+\//.test(s.url || "")) throw new Error("board not running");
       document.body.classList.add("full");
-      mount(h("iframe", { class: "board-frame", src: s.url, title: t("title.board") }));
+      mount(h("iframe", { class: "board-frame", src: s.url, title: t("title.board"), allow: "clipboard-write" }));
     }).catch(function () { boardCard(); });
   }
   function boardCard() {
@@ -450,6 +450,7 @@
             });
             return h("li", null, h("label", { class: "inline", for: "job-" + j.name }, h("span", { class: "ltr", dir: "ltr" }, j.name), cb));
           }))),
+        updateCard(),
         h("section", { class: "card", "aria-labelledby": "h-se" }, h("div", { class: "card-h" }, h("h2", { id: "h-se" }, t("set.session.title"))),
           h("div", { class: "row" }, h("button", { type: "button", class: "danger", onclick: function () { api("/api/quit", {}).then(function () { say(t("set.session.stopping"), "ok"); }); } }, t("set.session.quit")))));
     }
@@ -550,41 +551,111 @@
 
   function fail(e) { mount(h("p", { class: "card" }, t("fail.load") + " " + errMsg(e))); say(errMsg(e), "bad"); }
 
-  // ---- Optional update notice: asked first thing on load; never installs anything by itself
-  function updateBanner() {
-    var box = document.getElementById("update");
-    api("/api/update").then(function (u) {
-      if (!u || !u.notify) return;
-      var news = h("div", { class: "update-news", hidden: true }, (u.news || []).map(function (r) {
-        return h("div", null, h("h3", null, r.tag), h("pre", null, (r.body || "").trim() || t("upd.nonotes")));
-      }));
-      var how = h("div", { class: "update-how", hidden: true },
-        h("p", null, t("upd.method", { label: u.method.label })),
-        u.method.command ? h("p", null, t("upd.run"), " ", h("code", null, u.method.command)) : null,
-        u.method.note ? h("p", null, u.method.note) : null,
-        u.method.id === "desktop" ? h("a", { href: u.url, target: "_blank", rel: "noopener noreferrer" }, t("upd.download")) : null);
-      function toggle(el) { el.hidden = !el.hidden; }
-      function dismiss(kind, msg) {
-        api("/api/update/" + kind, {}).then(function () { box.hidden = true; say(msg, "ok"); }).catch(function (e) { say(e.message, "bad"); });
-      }
-      box.replaceChildren(
-        h("p", null, h("strong", null, t("upd.available", { latest: u.latest })), " ", h("span", { class: "muted" }, t("upd.have", { current: u.current }))),
-        h("div", { class: "row" },
-          h("button", { type: "button", class: "ghost", id: "upd-news", onclick: function () { toggle(news); } }, tf("upd.news", "What's new")),
-          h("button", { type: "button", id: "upd-how", onclick: function () { toggle(how); } }, tf("upd.update", "Update")),
-          h("button", { type: "button", class: "ghost", onclick: function () { dismiss("skip", t("upd.skipped")); } }, tf("upd.skip", "Skip this version")),
-          h("button", { type: "button", class: "ghost", onclick: function () { dismiss("later", t("upd.remind")); } }, tf("upd.later", "Later"))),
-        news, how);
-      box.hidden = false;
-    }).catch(function () { /* offline or off: no banner, nothing to say */ });
+  // ---- Update: asked first thing on load and from Settings; nothing is downloaded or installed before the button is pressed
+  var STEPS = ["download", "verify", "selftest", "install"];
+  function installRow(u) {
+    var row = h("div", { class: "update-run", role: "status" });
+    function ask() {
+      row.replaceChildren(h("p", null, t("upd.confirm", { latest: u.latest })), h("div", { class: "row" },
+        h("button", { type: "button", id: "upd-yes", onclick: run }, t("upd.yes")),
+        h("button", { type: "button", class: "ghost", onclick: function () { row.replaceChildren(); } }, t("upd.cancel"))));
+    }
+    function show(job) {
+      if (job.state === "failed") { row.replaceChildren(h("p", { class: "bad" }, t("upd.err." + job.error))); return; }
+      var at = STEPS.indexOf(job.state);
+      row.replaceChildren(h("ol", { class: "steps" }, STEPS.map(function (s, n) {
+        return h("li", { class: n < at ? "done" : n === at ? "now" : "", "aria-current": n === at ? "step" : null }, t("upd.step." + s));
+      })));
+      setTimeout(function () { api("/api/update/job").then(show).catch(function () { /* the app is closing to install */ }); }, 700);
+    }
+    function run() { api("/api/update/install", {}).then(show).catch(function (e) { row.replaceChildren(h("p", { class: "bad" }, errMsg(e))); }); }
+    return { row: row, ask: ask };
   }
+  function updateBanner(u) {
+    var box = document.getElementById("update");
+    var news = h("div", { class: "update-news", hidden: true }, (u.news || []).map(function (r) {
+      return h("div", null, h("h3", null, r.tag), h("pre", null, (r.body || "").trim() || t("upd.nonotes")));
+    }));
+    var how = h("div", { class: "update-how", hidden: true },
+      h("p", null, t("upd.method", { label: u.method.label })),
+      u.method.command ? h("p", null, t("upd.run"), " ", h("code", null, u.method.command)) : null,
+      u.method.note ? h("p", null, u.method.note) : null,
+      u.method.id === "desktop" ? h("a", { href: u.url, target: "_blank", rel: "noopener noreferrer" }, t("upd.download")) : null);
+    var self = u.installable ? installRow(u) : null;
+    function toggle(el) { el.hidden = !el.hidden; }
+    function dismiss(kind, msg) {
+      api("/api/update/" + kind, {}).then(function () { box.hidden = true; say(msg, "ok"); }).catch(function (e) { say(e.message, "bad"); });
+    }
+    box.replaceChildren(
+      h("p", null, h("strong", null, t("upd.available", { latest: u.latest })), " ", h("span", { class: "muted" }, t("upd.have", { current: u.current }))),
+      h("div", { class: "row" },
+        h("button", { type: "button", id: "upd-how", onclick: function () { if (self) self.ask(); else toggle(how); } }, self ? t("upd.now") : tf("upd.update", "Update")),
+        h("button", { type: "button", class: "ghost", id: "upd-news", onclick: function () { toggle(news); } }, tf("upd.news", "What's new")),
+        h("button", { type: "button", class: "ghost", onclick: function () { dismiss("skip", t("upd.skipped")); } }, tf("upd.skip", "Skip this version")),
+        h("button", { type: "button", class: "ghost", onclick: function () { dismiss("later", t("upd.remind")); } }, tf("upd.later", "Later"))),
+      self ? self.row : null, news, how);
+    box.hidden = false;
+  }
+  function checkUpdate() {
+    api("/api/update").then(function (u) { if (u && u.notify) updateBanner(u); }).catch(function () { /* offline or off: no banner, nothing to say */ });
+    api("/api/update/job").then(function (job) {  // what the last update did, said once after the app reopened
+      if (!job || job.seen || (job.state !== "done" && job.state !== "failed")) return;
+      say(job.state === "done" ? t("upd.done", { version: job.version }) : t("upd.err." + job.error), job.state === "done" ? "ok" : "bad");
+      api("/api/update/seen", {}).catch(function () { /* said again next time */ });
+    }).catch(function () { /* nothing to report */ });
+  }
+  function updateCard() {
+    var line = h("p", { class: "muted", role: "status" }, t("upd.current", { current: document.querySelector("[data-v]").dataset.v }));
+    return h("section", { class: "card", "aria-labelledby": "h-up" }, h("div", { class: "card-h" }, h("h2", { id: "h-up" }, t("upd.title"))), line,
+      h("div", { class: "row" }, h("button", { type: "button", id: "upd-check", onclick: function (ev) {
+        busy(ev.target, api("/api/update/check", {}).then(function (u) {
+          line.textContent = u.source === "disabled" ? t("upd.off") : u.source === "offline" || (u.error && !u.available) ? t("upd.err.net") : u.available ? t("upd.available", { latest: u.latest }) : t("upd.latest");
+          if (u.available) { updateBanner(u); document.getElementById("upd-how").focus(); }
+        })).catch(function () {});
+      } }, t("upd.check"))));
+  }
+
+  // ---- Ctrl+R and F5: the stitch pass, then the same screen again. The board reloads itself, so it keeps its tab.
+  var reloading = false;
+  function refresh(reload) {
+    if (reloading) return;
+    reloading = true;
+    root.classList.add("refreshing");
+    setTimeout(function () { if (reload) location.reload(); else { root.classList.remove("refreshing"); reloading = false; } }, 380);
+  }
+  function refreshScreen() {
+    var frame = document.querySelector("iframe.board-frame");
+    if (frame) frame.contentWindow.postMessage("pw-refresh", "*"); else refresh(true);
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.code === "F5" || (e.ctrlKey && !e.altKey && !e.shiftKey && e.code === "KeyR")) { e.preventDefault(); refreshScreen(); }
+  });
+  window.addEventListener("message", function (e) {  // the board tells the hub that it is refreshing
+    var frame = document.querySelector("iframe.board-frame");
+    if (frame && e.source === frame.contentWindow && e.data === "pw-refreshing") refresh(false);
+  });
+
+  // ---- The opening (intro.css): tell the mark where the sidebar logo is, then get out of the way
+  (function () {
+    if (!root.classList.contains("intro")) return;
+    try { history.replaceState(null, "", link(location.pathname)); } catch (e) { /* the address keeps intro=1: a reload plays it again */ }
+    var to = document.querySelector(".brand img").getBoundingClientRect(), mark = document.querySelector(".wi-mark");
+    var r = mark.getBoundingClientRect(), k = to.width / r.width;
+    mark.style.setProperty("--wi-x", (to.left + to.width / 2 - r.left - r.width / 2) + "px");
+    mark.style.setProperty("--wi-y", (to.top + to.height / 2 - r.top - r.height / 2) + "px");
+    mark.style.setProperty("--wi-k", String(k));
+    function end() { clearTimeout(timer); root.classList.remove("intro"); document.removeEventListener("keydown", end, true); document.removeEventListener("pointerdown", end, true); }
+    var timer = setTimeout(end, 1250);
+    document.addEventListener("keydown", end, true);
+    document.addEventListener("pointerdown", end, true);
+  })();
   loadStrings().then(function () {
     applyI18n();
     var title = SCREEN === "connect" ? t("connect.title") : t("title." + SCREEN);
     document.getElementById("title").textContent = title;
     document.getElementById("subtitle").textContent = t("sub." + SCREEN);
     document.title = title + " - Profile-Wrap";
-    if (!DISK) updateBanner();
+    if (!DISK) checkUpdate();
     hostSwitch();
     window.addEventListener("pywebviewready", hostSwitch);
     ({ home: home, board: board, providers: providers, build: build, settings: settings, connect: connect })[SCREEN]();

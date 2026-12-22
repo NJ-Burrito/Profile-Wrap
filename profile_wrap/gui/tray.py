@@ -155,15 +155,15 @@ class _NotifyIcon:
         clr.AddReference("System.Windows.Forms")
         clr.AddReference("System.Drawing")
         from System import Action
-        from System.Drawing import Bitmap, Icon
-        from System.Windows.Forms import ContextMenuStrip, MouseButtons, NotifyIcon
+        from System.Drawing import Icon
+        from System.Windows.Forms import ContextMenuStrip, MouseButtons, NotifyIcon, SystemInformation
         self._action, self._form = Action, window.native
 
         def build() -> None:
             ni, menu = NotifyIcon(), ContextMenuStrip()
             menu.Items.Add(words["open"]).Click += lambda *_: _off_thread(on_open)
             menu.Items.Add(words["quit"]).Click += lambda *_: _off_thread(on_quit)
-            ni.Icon = Icon.FromHandle(Bitmap(str(plugin_root() / "gui_assets" / "tray.png")).GetHicon())
+            ni.Icon = Icon(str(plugin_root() / "gui_assets" / "app.ico"), SystemInformation.SmallIconSize)
             ni.Text, ni.ContextMenuStrip, ni.Visible = "Profile-Wrap", menu, True
             ni.MouseClick += lambda _s, e: _off_thread(on_open) if e.Button == MouseButtons.Left else None
             self._ni = ni

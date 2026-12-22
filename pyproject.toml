@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "profile_wrap"
-version = "0.7.0"
+version = "0.8.0"
 description = "A fact-gated LinkedIn content pipeline for Claude Code: official API posting, and your own browser on your yes."
 readme = "README.md"
 requires-python = ">=3.11"

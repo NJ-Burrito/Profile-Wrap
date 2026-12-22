@@ -32,7 +32,7 @@ import traceback
 import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Mapping, Optional
+from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence
 
 from profile_wrap import claude_runner, limits, policy, tzutil
 from profile_wrap.atomic import atomic_write_json
@@ -358,6 +358,75 @@ def safe_run(workspace: Path, cfg: Mapping[str, Any], name: str, **kw: Any) -> O
 def inst_default_rule():
     from .jobs import Rule
     return Rule("daily", hour=9, minute=0)
+
+
+# --------------------------------------------------------------------------------- run-due
+
+def due_jobs(ws: Path, cfg: Mapping[str, Any], names: Sequence[str], now: _dt.datetime,
+             tried: Optional[Mapping[str, _dt.datetime]] = None) -> List[Job]:
+    """The jobs of ``names`` whose last scheduled moment has passed without a run (or a try) since."""
+    from .health import _installed_at, _parse, prev_fire
+    tz = cfg.get("locale", {}).get("timezone") or "UTC"
+    beats = read_heartbeats(ws)
+    out: List[Job] = []
+    for job in jobs_from_config(cfg, only=names or None):
+        if job.long_lived:
+            continue
+        if job.rule.kind == "interval":  # the same clock marks Task Scheduler repeats on (from midnight)
+            local = now.astimezone(tzutil.get_zone(tz))
+            midnight = local.replace(hour=0, minute=0, second=0, microsecond=0)
+            step = job.rule.interval_min * 60
+            slot: Optional[_dt.datetime] = midnight + _dt.timedelta(
+                seconds=int((local - midnight).total_seconds()) // step * step)
+        else:
+            slot = prev_fire(job, now, tz)
+        beat = beats.get(job.name, {})
+        seen = [m for m in (_parse(beat.get("last_start"), tz), _parse(beat.get("last_end"), tz),
+                            _installed_at(ws, job.name, tz), (tried or {}).get(job.name)) if m is not None]
+        if slot is not None and all(m < slot for m in seen):
+            out.append(job)
+    return out
+
+
+def run_due(workspace: Path, cfg: Mapping[str, Any], names: Sequence[str] = (), *, tick_s: float = 20.0,
+            now: Optional[Callable[[], _dt.datetime]] = None, sleep: Callable[[float], None] = time.sleep,
+            run: Optional[Callable[..., Outcome]] = None, lock_wait: float = 30.0) -> List[Outcome]:
+    """Run every due job from this one process, then exit. This is what the shared Windows task calls.
+
+    Jobs run side by side (a three-hour build never delays a post) and the list is checked again while any
+    is running, so a trigger that fires meanwhile needs no second process: that one finds the lock held
+    and leaves.
+    """
+    ws = Path(workspace).resolve()
+    tz = cfg.get("locale", {}).get("timezone") or "UTC"
+    clock = now or (lambda: tzutil.now(tz))
+    runner = run or safe_run
+    done: List[Outcome] = []
+    threads: List[threading.Thread] = []
+    tried: Dict[str, _dt.datetime] = {}
+    # A trigger a moment early (clock sync) would see nothing due and leave: wait for the full minute.
+    early = clock().second
+    if early >= 55:
+        sleep(60 - early)
+    budget = sum(j.timeout_s + j.jitter_min * 60 for j in jobs_from_config(cfg) if not j.long_lived)
+    lock = named_lock(ws, "scheduler", stale_after=budget + 1800, wait=lock_wait)
+    try:
+        lock.acquire()
+    except LockHeld:
+        return done
+    try:
+        while True:
+            for job in due_jobs(ws, cfg, names, clock(), tried):
+                tried[job.name] = clock()
+                th = threading.Thread(target=lambda n=job.name: done.append(runner(ws, cfg, n)))
+                th.start()
+                threads.append(th)
+            alive = [t for t in threads if t.is_alive()]
+            if not alive:
+                return done
+            alive[0].join(timeout=tick_s)
+    finally:
+        lock.release()
 
 
 # --------------------------------------------------------------------------------- daemon

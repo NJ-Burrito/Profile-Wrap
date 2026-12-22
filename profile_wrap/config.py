@@ -128,7 +128,7 @@ def defaults(timezone: Optional[str] = None) -> Dict[str, Any]:
         "models": {
             "mode": "tiered",
             "lead": {"alias": "opus", "effort": "medium"},
-            "standard": {"alias": "sonnet", "effort": "high"},
+            "standard": {"alias": "sonnet", "effort": "medium"},
             "economy": {"alias": "haiku", "effort": "low"},
             "single": {"alias": "sonnet", "effort": "medium"},
             "runner": {"bin": None, "auth": "login", "api_key_env": None,

@@ -33,7 +33,7 @@ def _windows_toast(title: str, message: str) -> bool:
     if not exe:
         return False
     result = subprocess.run([exe, "-NoProfile", "-NonInteractive", "-Command", script],
-                            capture_output=True, timeout=20)
+                            capture_output=True, timeout=20, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     return result.returncode == 0
 
 

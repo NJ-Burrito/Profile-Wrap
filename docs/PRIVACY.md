@@ -60,6 +60,9 @@ host. It sends no token, no cookie and no workspace data: GitHub sees your IP ad
 `profile-wrap update apply` or follow the instructions yourself. It is the only network call that is not LinkedIn, your AI
 provider or a reader you switched on.
 
+In the Windows desktop app, pressing **Update now** also downloads the release file from GitHub (`github.com` and its file
+hosts `objects.githubusercontent.com` and `release-assets.githubusercontent.com`). Nothing about you is sent with it.
+
 Turn it off with `updates.check = false` in `config/profile-wrap.json` (`profile-wrap config set updates.check false`) or
 the environment variable `PROFILE_WRAP_NO_UPDATE_CHECK=1`. It is also off under CI and in tests. The local choices (skipped
 version, remind later) live in the same cache folder.

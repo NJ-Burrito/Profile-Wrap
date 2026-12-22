@@ -74,7 +74,8 @@ def sample_pixels(image: Path, *, grid: int = GRID) -> List[Tuple[int, int, int,
     if not image.is_file():
         raise VisualsError(f"theme source not found: {image}")
     res = subprocess.run([ffmpeg, "-v", "error", "-i", str(image), "-frames:v", "1", "-vf", f"scale={grid}:{grid}:flags=area",
-                          "-f", "rawvideo", "-pix_fmt", "rgba", "-"], capture_output=True, timeout=120)
+                          "-f", "rawvideo", "-pix_fmt", "rgba", "-"], capture_output=True, timeout=120,
+                         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     if res.returncode != 0 or len(res.stdout) != grid * grid * 4:
         raise VisualsError(f"{image.name} could not be read as an image: {res.stderr.decode('utf-8', 'replace').strip()[:160]}")
     d = res.stdout

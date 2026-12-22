@@ -74,6 +74,7 @@ jobs:
       - name: Install build tools
         run: uv pip install . pyinstaller pywebview keyring
       - name: Build the app, run --selftest on it, pack it
+        shell: bash  # PowerShell reads "$VERSION" as its own empty variable: the 0.6.1 Windows file had no version in its name
         env:
           VERSION: ${{ needs.version.outputs.version }}
         run: python release/desktop/build.py --version "$VERSION" --out dist-release

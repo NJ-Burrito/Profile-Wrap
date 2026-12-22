@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any, Dict, Optional
 
 from .. import config as config_mod
-from .. import i18n, policy
+from .. import i18n, policy, selfupdate
 from . import tray
 from .server import GuiServer
 
@@ -86,8 +86,9 @@ def run(ws: Path, *, force_browser: bool = False) -> int:
             how = "closing the window hides it next to the clock; right-click its icon to quit" if resident else "close the window to stop it"
             print(f"Profile-Wrap app on {server.url} ({how})", flush=True)
             try:
-                switch._window = webview.create_window("Profile-Wrap", server.launch_url, width=1180, height=800,
+                switch._window = webview.create_window("Profile-Wrap", server.opening_url, width=1180, height=800,
                                                        min_size=(760, 560), js_api=switch)
+                switch._window.events.shown += selfupdate.report_open
                 if resident is not None:
                     tray.Tray(switch._window, resident, server.app.quit, tray.labels(_language(ws))).attach()
                 webview.start()

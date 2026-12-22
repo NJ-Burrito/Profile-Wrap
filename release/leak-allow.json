@@ -196,6 +196,11 @@
       "rule": "media-unlisted",
       "sha256": "d3863973bb052a1a44e6f282a2baa789b0e5e385c47e3fad2727b8a7d28c7bd2",
       "reason": "the author's own animated signature (light README variant), from his nj-signature-kit; no personal data beyond the signature he chose to publish (Nader, 2026-12-03)"
+    },
+    {
+      "rule": "media-unlisted",
+      "sha256": "6c4213a7abb1442b77376f38a48c658b9e58fdeca6af0f07b3285cdb1e065ec5",
+      "reason": "gui_assets/app.ico: the Windows app icon, drawn from gui_assets/mark.svg at 16 to 256 px; no metadata"
     }
   ]
 }

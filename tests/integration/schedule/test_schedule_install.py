@@ -116,6 +116,34 @@ def test_install_is_idempotent_and_remove_with_nothing_recorded_is_a_note(mkws, 
     assert again.ok and again.notes and not again.actions
 
 
+def test_windows_registers_one_task_for_every_job_and_removes_the_old_one_per_job_tasks(mkws, tmp_path):
+    ws = mkws()
+    ctx = ctx_for(ws, tmp_path)
+    old = ws / "data" / "schedule" / "profile-wrap-demo-token_check.xml"
+    old.parent.mkdir(parents=True, exist_ok=True)
+    old.write_text("x", encoding="utf-8")
+    state = ws / ".njl" / "workspace.json"
+    data = json.loads(state.read_text(encoding="utf-8"))
+    data["created_schedule"] = [{"backend": "windows", "job": "token_check", "kind": "task-xml", "path": str(old),
+                                 "name": "profile-wrap-demo-token_check", "installed_at": "2026-12-01T00:00:00+00:00"}]
+    state.write_text(json.dumps(data), encoding="utf-8")
+    rec = Recorder()
+    # only=post_due: token_check was installed before, so the shared task keeps it
+    assert inst.install(ws, cfg_of(ws), backend="windows", only=["post_due"], run=rec, ctx=ctx, local_tz="UTC").ok
+    created = [c for c in rec.calls if c[1] == "/Create"]
+    assert len(created) == 1 and "profile-wrap-demo-scheduler" in created[0]
+    assert rec.has("schtasks", "/Delete", "/TN", "profile-wrap-demo-token_check") and not old.exists()
+    assert {(e["job"], e["name"]) for e in entries(ws)} == {
+        ("token_check", "profile-wrap-demo-scheduler"), ("post_due", "profile-wrap-demo-scheduler")}
+    # taking one job out re-registers the task with the rest; taking out the last one deletes it
+    rec.calls.clear()
+    assert inst.remove(ws, cfg_of(ws), only=["token_check"], run=rec, ctx=ctx).ok
+    assert [e["job"] for e in entries(ws)] == ["post_due"] and not rec.has("schtasks", "/Delete")
+    assert "token_check" not in (ws / "data/schedule/profile-wrap-demo-scheduler.xml").read_text(encoding="utf-16")
+    assert inst.remove(ws, cfg_of(ws), only=["post_due"], run=rec, ctx=ctx).ok
+    assert entries(ws) == [] and rec.has("schtasks", "/Delete", "/TN", "profile-wrap-demo-scheduler")
+
+
 def test_cron_round_trip_keeps_the_users_own_lines(mkws, tmp_path):
     ws = mkws()
     mine = "MAILTO=me@example.invalid\n0 5 * * * backup.sh\n"
@@ -208,7 +236,7 @@ def test_cli_install_dry_run_and_refusal_without_yes(mkws, tmp_path, capsys, mon
     monkeypatch.setattr(inst, "build_context", lambda *a, **k: ctx_for(ws, tmp_path))
     assert cli.main(["schedule", "install", "--dry-run", "--backend", "windows", "--workspace", str(ws)]) == 0
     out = capsys.readouterr().out
-    assert "schtasks /Create" in out and "profile-wrap-demo-build_week" in out
+    assert "schtasks /Create" in out and "profile-wrap-demo-scheduler" in out
     monkeypatch.setattr(sys.stdin, "isatty", lambda: False, raising=False)
     assert cli.main(["schedule", "install", "--backend", "windows", "--workspace", str(ws)]) == 2
     assert "--yes" in capsys.readouterr().out
@@ -247,7 +275,7 @@ def test_real_install_query_and_remove_round_trip(mkws, tmp_path):
         st = inst.status(ws, cfg)
         assert [r for r in st["rows"] if r["job"] == "doctor_weekly"][0]["registered"], "the OS knows the job"
         if backend == "windows":
-            q = subprocess.run(["schtasks", "/Query", "/TN", f"profile-wrap-{profile}-doctor_weekly"], capture_output=True)
+            q = subprocess.run(["schtasks", "/Query", "/TN", f"profile-wrap-{profile}-scheduler"], capture_output=True)
             assert q.returncode == 0
     finally:
         rm = inst.remove(ws, cfg)
@@ -255,7 +283,7 @@ def test_real_install_query_and_remove_round_trip(mkws, tmp_path):
             out = subprocess.run(["crontab", "-l"], capture_output=True, text=True).stdout
             assert f"profile-wrap:{profile}" not in out
         if backend == "windows":
-            q = subprocess.run(["schtasks", "/Query", "/TN", f"profile-wrap-{profile}-doctor_weekly"], capture_output=True)
+            q = subprocess.run(["schtasks", "/Query", "/TN", f"profile-wrap-{profile}-scheduler"], capture_output=True)
             assert q.returncode != 0, "the task is gone"
         assert rm.ok, rm.errors
     assert entries(ws) == []

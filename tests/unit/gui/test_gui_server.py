@@ -238,3 +238,35 @@ def test_browser_fallback_when_pywebview_is_missing(ws, monkeypatch, capsys):
     assert window.run(ws) == 0
     assert opened and opened[0].startswith("http://127.0.0.1:") and "?t=" in opened[0]
     assert "pywebview is not installed" in capsys.readouterr().err
+
+
+def test_a_page_asking_for_everything_at_once_is_not_refused(ws):
+    """Forty connections opened before any is answered: with the default queue of 5 Windows refused some."""
+    import socket
+    from profile_wrap.board import server as board_server
+    from profile_wrap.gui import server as gui_server
+    assert gui_server._Server.request_queue_size >= 64
+    assert any(getattr(c, "request_queue_size", 0) >= 64 for c in vars(board_server).values() if isinstance(c, type) and c.__module__ == board_server.__name__)
+    srv = gui_server.GuiServer(ws)  # listening, not serving yet
+    socks = []
+    try:
+        for _ in range(40):
+            socks.append(socket.create_connection(("127.0.0.1", srv.port), timeout=5))
+        srv.start_background()
+        for s in socks:
+            s.sendall(b"GET /health HTTP/1.1\r\nHost: 127.0.0.1:%d\r\nConnection: close\r\n\r\n" % srv.port)
+        assert all(s.recv(20).startswith(b"HTTP/1.1 200") for s in socks)
+    finally:
+        for s in socks:
+            s.close()
+        srv.shutdown()
+
+
+def test_the_opening_plays_only_on_its_own_address(ws):
+    from profile_wrap.gui.server import GuiServer
+    srv = GuiServer(ws)
+    try:
+        assert srv.opening_url == srv.launch_url + "&intro=1"
+        assert b'class="intro"' in srv.app.page("home", intro=True) and b'class="intro"' not in srv.app.page("home")
+    finally:
+        srv.httpd.server_close()

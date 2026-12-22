@@ -117,7 +117,8 @@ def point_current(runtime: Path, version: str) -> str:
     except (OSError, NotImplementedError):
         if sys.platform == "win32":
             result = subprocess.run(["cmd", "/c", "mklink", "/J", str(current), str(target)],
-                                    capture_output=True, text=True, timeout=30)
+                                    capture_output=True, text=True, timeout=30,
+                                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             if result.returncode == 0 and current.exists():
                 mode = "junction"
         if mode == "copy":

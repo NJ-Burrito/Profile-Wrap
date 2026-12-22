@@ -133,3 +133,12 @@ def test_two_workspaces_do_not_share_a_window(tmp_path):
 @pytest.mark.parametrize("lang", ["en", "ar"])
 def test_the_words_exist_in_both_languages(lang):
     assert all(tray.labels(lang).values())
+
+
+def test_the_app_icon_holds_every_size_windows_asks_for():
+    import struct
+    from profile_wrap.paths import plugin_root
+    raw = (plugin_root() / "gui_assets" / "app.ico").read_bytes()
+    _, kind, n = struct.unpack("<HHH", raw[:6])
+    sizes = {raw[6 + 16 * i] or 256 for i in range(n)}
+    assert kind == 1 and {16, 20, 24, 32, 48, 256} <= sizes

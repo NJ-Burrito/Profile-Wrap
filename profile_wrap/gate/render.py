@@ -32,7 +32,8 @@ Runner = Callable[[list[str]], tuple[int, str, str]]
 def run_tool(cmd: list[str], timeout: int = 180) -> tuple[int, str, str]:
     """Run a tool; (returncode, stdout, stderr). -1 on a launch failure or timeout, never an exception."""
     try:
-        p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
+        p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout,
+                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         return p.returncode, p.stdout, p.stderr
     except subprocess.TimeoutExpired:
         return -1, "", f"{cmd[0]} timed out after {timeout}s"

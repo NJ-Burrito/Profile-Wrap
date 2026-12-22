@@ -243,7 +243,8 @@ def npm_pack(spec: str, dest: Path, timeout: int = 180) -> Path:
         raise FontError("npm not found: install Node >= 22 (https://nodejs.org) or put the font files in "
                         "brand/fonts/ yourself")
     r = subprocess.run([npm, "pack", spec, "--silent", "--pack-destination", str(dest)], cwd=str(dest),
-                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout,
+                       creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     if r.returncode != 0:
         raise FontError(f"npm pack {spec} failed: {(r.stderr or r.stdout).strip()[-200:]}")
     name = (r.stdout.strip().splitlines() or [""])[-1].strip()

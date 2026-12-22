@@ -10,7 +10,7 @@ from typing import Any, Dict, List
 
 from .. import config as config_mod
 from .. import ledger, limits, policy
-from . import auth, due, post, selftest, versions
+from . import auth, due, post, selftest, timed_comments, versions
 
 
 def _ws(args: argparse.Namespace) -> Path:
@@ -308,6 +308,8 @@ def register(subparsers: Any) -> None:
     p = subparsers.add_parser("due", help="post the queued draft whose slot has come (scheduled job)")
     _common(p)
     p.set_defaults(func=cmd_due)
+
+    timed_comments.register(subparsers)
 
     p = subparsers.add_parser("status", help="token, API version, mode, queue and ledger")
     _common(p)

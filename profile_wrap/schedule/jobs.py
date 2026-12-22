@@ -17,7 +17,7 @@ from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 WEEKDAYS = ("MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN")
 DEFAULT_ENABLED = ("build_week", "research_weekly", "token_check", "doctor_weekly",
                    "profile_review", "board")
-ENGAGEMENT_JOBS = ("engage_prepare", "replies_watch", "connect_weekly")
+ENGAGEMENT_JOBS = ("engage_prepare", "replies_watch", "connect_weekly", "comments_due")
 
 # job -> (argv after "profile-wrap", pause kind or None, timeout seconds, needs the network)
 JOB_TABLE: Dict[str, Dict[str, Any]] = {
@@ -31,6 +31,7 @@ JOB_TABLE: Dict[str, Dict[str, Any]] = {
     "engage_prepare":  {"argv": ["engage", "prepare"], "pause": "comments", "timeout": 1800, "model": True},
     "replies_watch":   {"argv": ["engage", "replies"], "pause": "comments", "timeout": 1800, "model": True},
     "connect_weekly":  {"argv": ["engage", "connect"], "pause": "comments", "timeout": 1800, "model": True},
+    "comments_due":    {"argv": ["comments", "due"], "pause": "comments", "timeout": 300, "model": False},
     "track_daily":     {"argv": ["track"], "pause": None, "timeout": 900, "model": False},
 }
 # The board is a long-lived server: no timeout, restart on failure, started at login.

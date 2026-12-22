@@ -1425,6 +1425,9 @@
             },
             "track_daily": {
               "$ref": "#/definitions/job"
+            },
+            "comments_due": {
+              "$ref": "#/definitions/job"
             }
           },
           "additionalProperties": false,

@@ -390,7 +390,7 @@ class BoardStore:
                 continue
             rows.append({"id": item_id(r), "kind": r.get("kind"), "author": str(r.get("author", ""))[:120],
                          "text": str(r.get("text", ""))[:3000], "lang": str(r.get("lang") or "en"),
-                         "url": safe_linkedin_url(r.get("url")), "at": r.get("at"),
+                         "url": safe_linkedin_url(r.get("url")), "at": r.get("scheduled_at") or r.get("at"),
                          "gate": r.get("gate") if isinstance(r.get("gate"), dict) else None,
                          "fictional": bool(r.get("fictional"))})
         return {"pending": rows, "degraded": bool(problem), "problem": problem}

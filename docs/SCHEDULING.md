@@ -32,6 +32,7 @@ shows them in the machine's timezone when the two differ, because the operating 
 | `engage_prepare` | daily 11:00, up to 30 minutes of jitter | off | drafts comments for you to post |
 | `replies_watch` | every 3 hours | off | drafts replies to comments on your own posts |
 | `connect_weekly` | Sunday 10:00 | off | shortlists people for you to connect with |
+| `comments_due` | every 15 minutes | off | posts one comment you approved for a time (`profile-wrap comments`); needs the comments extra and its acknowledgement |
 | `track_daily` | daily 21:00 | off | imports your metrics export |
 
 With `copy` or `api_click` posting, `post_due` is a reminder and nothing more: it never posts and never calls

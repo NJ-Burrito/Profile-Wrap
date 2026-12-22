@@ -48,7 +48,7 @@ def run_selftest(ws: Path, cfg: Dict[str, Any], what: Optional[str] = None,
                                  "the token belongs to the stored member" if same
                                  else "the token belongs to a different member than token.json says"))
             if what == "comments":
-                result = social_extra.probe(use, ws)
+                result = social_extra.probe(use, ws, cfg)
                 checks.append(_check("comments probe",
                                      None if result["result"] == "unknown"
                                      else result["result"] == "reachable",

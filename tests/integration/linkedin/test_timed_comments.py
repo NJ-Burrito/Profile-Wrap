@@ -8,6 +8,7 @@ import pytest
 
 from profile_wrap import config as config_mod
 from profile_wrap import limits, policy
+from profile_wrap.http import HttpError
 from profile_wrap.linkedin import api, social_extra, timed_comments as tc
 
 NOW = dt.datetime.now(dt.timezone.utc)
@@ -116,6 +117,26 @@ def test_the_shared_log_counts_toward_the_cap(ready, tmp_path):
     rows(ready, {})
     c = Client()
     assert "cap" in tc.run_due(ready.ws, ready.cfg(), client=c)["reason"] and c.sent == []
+
+
+@pytest.mark.parametrize("days, status, result", [(3, 500, "reachable"), (40, 500, "unknown"), (None, 500, "unknown")])
+def test_a_probe_server_error_needs_a_recent_accepted_comment(ready, days, status, result):
+    class Broken:
+        def call(self, *a, **k):
+            raise HttpError("client_error", "server error", status)
+    if days is not None:
+        log = ready.ws / social_extra.LOG_REL
+        log.parent.mkdir(exist_ok=True)
+        log.write_text(json.dumps({"at": (NOW - dt.timedelta(days=days)).isoformat(), "comment_urn": "1"}) + "\n", encoding="utf-8")
+    assert social_extra.probe(Broken(), ready.ws, ready.cfg())["result"] == result
+
+
+def test_a_probe_refusal_is_still_raised(ready):
+    class Limited:
+        def call(self, *a, **k):
+            raise HttpError("stop", "slow down", 429)
+    with pytest.raises(HttpError):
+        social_extra.probe(Limited(), ready.ws, ready.cfg())
 
 
 def test_schedule_and_unschedule(ready):

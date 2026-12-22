@@ -206,11 +206,11 @@ def set_slot(ws: Path, wanted: str, at: Optional[str]) -> Dict[str, Any]:
 def cmd_comments(args: argparse.Namespace) -> int:
     from ..board.store import item_id
 
-    ws = Path(args.workspace) if args.workspace else paths.find_workspace()
+    ws = Path(args.workspace or ".") if args.workspace or args.sub == "install" else paths.find_workspace()
     if ws is None:
         print("profile-wrap: no workspace here; pass --workspace", file=sys.stderr)
         return policy.EXIT_USAGE
-    cfg = config_mod.load(ws)
+    cfg = {} if args.sub == "install" else config_mod.load(ws)
     if args.sub == "due":
         out = run_due(ws, cfg)
         print(f"{out['status']}: {out['reason']}")

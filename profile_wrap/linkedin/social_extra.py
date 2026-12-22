@@ -144,17 +144,41 @@ def maybe_first_comment(ws: Path, cfg: Dict[str, Any], client: api.Client, urn: 
     return "posted", ""
 
 
-def probe(client: api.Client, ws: Path) -> Dict[str, Any]:
+def last_accepted(ws: Path, cfg: Optional[Dict[str, Any]]) -> Optional[_dt.datetime]:
+    """When LinkedIn last accepted a real comment of yours on this route (the log row carries the id it gave back)."""
+    shared = ((cfg or {}).get("engagement") or {}).get("comments_log")
+    found = []
+    for path in {Path(ws) / LOG_REL, Path(ws) / (shared or LOG_REL)}:
+        for r in read_jsonl(path)[0]:
+            try:
+                at = _dt.datetime.fromisoformat(str(r.get("at")))
+            except ValueError:
+                continue
+            if at.tzinfo and (r.get("comment_urn") or r.get("comment")):
+                found.append(at)
+    return max(found) if found else None
+
+
+def probe(client: api.Client, ws: Path, cfg: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """A non-posting probe: an invalid body aimed at an id that cannot exist.
 
     403 means the route is closed to this app (disabled). 400 or 422 means the route is reachable,
     which is NOT proof that comments are permitted. Anything else is reported as unknown.
-    No comment is ever created by this call.
+    No comment is ever created by this call. When LinkedIn answers the invalid body with a server error, a real
+    comment it accepted in the last 30 days counts instead: that is better evidence than the probe.
     """
     path = f"{ROUTE}/{urllib.parse.quote(PROBE_TARGET, safe='')}/comments"
-    resp = client.call("POST", path, extra_endpoints=(ROUTE,), stop_on=(429,),
-                       body=json.dumps({}).encode("utf-8"),
-                       headers={"Content-Type": "application/json"})
+    try:
+        resp = client.call("POST", path, extra_endpoints=(ROUTE,), stop_on=(429,),
+                           body=json.dumps({}).encode("utf-8"),
+                           headers={"Content-Type": "application/json"})
+    except HttpError as exc:
+        if not (exc.status and exc.status >= 500):
+            raise
+        at = last_accepted(ws, cfg)
+        if at and (_dt.datetime.now(_dt.timezone.utc) - at).days < RECORD_MAX_AGE_DAYS:
+            return write_record(ws, "reachable", exc.status, f"the probe got a server error, but LinkedIn accepted a comment on {at.date()}")
+        return write_record(ws, "unknown", exc.status, "server error, and no accepted comment in the last 30 days")
     if resp.status == 403:
         return write_record(ws, "disabled", 403, "partner-only or closed; comments stay in draft mode")
     if resp.status in (400, 422):

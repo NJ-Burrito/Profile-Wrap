@@ -5,6 +5,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `pw-visuals`: a **hook photo** style for single-image posts. One absurd, photo-real picture that is understood in one glance, with a recipe, its limits and the template `brand-kit/templates/hook-photo.html`. You bring the picture; the words are drawn as real text in your own fonts. Its effect on comments is not measured yet.
+
 ## [0.8.0] - 2026-12-22
 
 ### Added

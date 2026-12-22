@@ -162,7 +162,7 @@ Stuck? [Step-by-step guide with pictures of what you will see](docs/INSTALL-DESK
 
 ## ✨ New in 0.8
 
-**Quiet on Windows.** All scheduled jobs share one hidden task instead of one each. No terminal window opens on top of your work, and nothing takes the focus.
+**Quiet on Windows.** All scheduled jobs share one hidden task instead of one each. Nothing pops up on top of your work, and nothing takes the focus.
 
 **The desktop app updates itself.** Press Update now: it checks the download, tries the new version, swaps it in and reopens. If the new one does not open, the old one comes back.
 

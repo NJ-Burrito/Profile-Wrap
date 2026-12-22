@@ -5,6 +5,15 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `pw-visuals`: a **hook photo** style for single-image posts. One absurd, photo-real picture that is understood in one glance, with a recipe, its limits and the template `brand-kit/templates/hook-photo.html`. You bring the picture; the words are drawn as real text in your own fonts. Its effect on comments is not measured yet.
+- `profile-wrap comments` and the `comments_due` job (experimental, **off by default**): a comment you approved is posted at the time you gave it. It needs the comments extra, your typed `comments_api` acknowledgement and a fresh self-test. One comment per run, one per post, inside the daily cap and the gap; the text gate runs again before sending, and a comment whose sending was interrupted is never sent twice. LinkedIn's User Agreement restricts automated comments and LinkedIn may limit or close your account: read `docs/TERMS-AND-RISK.md`.
+
+### Changed
+
+- `docs/references/compliance.md` changed, so earlier risk acknowledgements lapse until you accept the new text.
+
 ## [0.8.1] - 2026-12-22
 
 ### Fixed

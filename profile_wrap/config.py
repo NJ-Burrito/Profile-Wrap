@@ -151,6 +151,7 @@ def defaults(timezone: Optional[str] = None) -> Dict[str, Any]:
                 "replies_watch": {"enabled": False, "every_min": 180},
                 "connect_weekly": {"enabled": False, "when": "SUN 10:00"},
                 "track_daily": {"enabled": False, "when": "DAILY 21:00"},
+                "comments_due": {"enabled": False, "every_min": 15},
             },
         },
         "visuals": {"default_style": ""},

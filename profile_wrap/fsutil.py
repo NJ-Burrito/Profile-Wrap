@@ -105,7 +105,8 @@ def secure_file(path: PathLike) -> bool:
         try:
             result = subprocess.run(
                 ["icacls", str(p), "/inheritance:r", "/grant:r", f"{user}:(R,W)"],
-                capture_output=True, text=True, timeout=20)
+                capture_output=True, text=True, timeout=20,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         except (OSError, subprocess.SubprocessError):
             return False
         return result.returncode == 0

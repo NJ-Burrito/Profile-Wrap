@@ -5,7 +5,8 @@ text. Nothing touches the machine, so golden-file tests can run every backend on
 install, remove and query commands live in :mod:`profile_wrap.schedule.install`.
 
 Every scheduled command is ``<interpreter> <runtime>/current[/profile-wrap.pyz] run <job> --workspace <abs>``;
-the interpreter is the one captured at install time, never ``python -m``.
+the interpreter is the one captured at install time, never ``python -m``. Windows is the exception on shape:
+all jobs share one task that calls ``run-due <job> <job> ...`` (the board, a server, keeps its own).
 """
 from __future__ import annotations
 
@@ -51,6 +52,7 @@ class Artifact:
     name: str                            # task name, unit name or label
     filename: str = ""                   # file name for file-based backends
     text: str = ""
+    jobs: Tuple[str, ...] = ()           # the jobs one shared entry covers; empty: just ``job``
 
 
 def job_command(ctx: Context, job: Job, extra: Sequence[str] = ()) -> List[str]:
@@ -76,11 +78,13 @@ def _win_quote(arg: str) -> str:
     return subprocess.list2cmdline([arg])
 
 
+def _win_exec(ctx: Context, cmd: Sequence[str]) -> Tuple[str, str]:
+    return ctx.pythonw or ctx.interpreter, " ".join(_win_quote(a) for a in cmd[1:])
+
+
 def windows_action(ctx: Context, job: Job) -> Tuple[str, str]:
     """(command, arguments) for the Exec action. pythonw.exe when present: no console window."""
-    exe = ctx.pythonw or ctx.interpreter
-    args = " ".join(_win_quote(a) for a in job_command(ctx, job)[1:])
-    return exe, args
+    return _win_exec(ctx, job_command(ctx, job))
 
 
 def _iso_duration(minutes: int) -> str:
@@ -127,20 +131,53 @@ def _trigger_xml(rule: Rule) -> str:
 
 def render_task_xml(ctx: Context, job: Job) -> Artifact:
     name = job.task_name(ctx.profile)
-    cmd, args = windows_action(ctx, job)
     limit = "PT0S" if job.long_lived else _iso_duration(max(1, job.timeout_s // 60 + 5))
-    restart = ("    <RestartOnFailure>\n      <Interval>PT1M</Interval>\n      <Count>3</Count>\n"
-               "    </RestartOnFailure>\n") if job.long_lived else ""
-    wake = "true" if job.wake else "false"
-    text = (
+    text = _task_xml(ctx, name, f"profile-wrap {ctx.profile}: {job.name} ({job.rule.describe()})",
+                     [_trigger_xml(job.rule)], windows_action(ctx, job), limit, wake=job.wake,
+                     restart=job.long_lived)
+    return Artifact("windows", job.name, "task-xml", name, filename=f"{name}.xml", text=text)
+
+
+def render_shared_tasks(ctx: Context, jobs: Sequence[Job]) -> List[Artifact]:
+    """One task for every job: it carries all their triggers and runs ``run-due``, which starts what is due.
+
+    Jobs with ``wake`` go in a second task, because WakeToRun belongs to a task: without the split a
+    15-minute job would wake the machine every 15 minutes. Both call the same command and share one lock.
+    ``Parallel`` lets a trigger that fires while the first process is finishing wait for that lock instead
+    of being dropped.
+    """
+    cmd = _win_exec(ctx, [*ctx.entry, "run-due", *(j.name for j in jobs), "--workspace", ctx.workspace])
+    limit = _iso_duration(sum(j.timeout_s // 60 + j.jitter_min for j in jobs) + 30)
+    out: List[Artifact] = []
+    for wake in (False, True):
+        group = [j for j in jobs if j.wake == wake]
+        if not group:
+            continue
+        name = f"profile-wrap-{ctx.profile}-scheduler" + ("-wake" if wake else "")
+        what = ", ".join(f"{j.name} ({j.rule.describe()})" for j in group)
+        text = _task_xml(ctx, name, f"profile-wrap {ctx.profile}: {what}",
+                         list(dict.fromkeys(_trigger_xml(j.rule) for j in group)), cmd, limit, wake=wake,
+                         instances="Parallel")
+        out.append(Artifact("windows", "*", "task-xml", name, filename=f"{name}.xml", text=text,
+                            jobs=tuple(j.name for j in group)))
+    return out
+
+
+def _task_xml(ctx: Context, name: str, description: str, triggers: Sequence[str], action: Tuple[str, str],
+              limit: str, *, wake: bool, restart: bool = False, instances: str = "IgnoreNew") -> str:
+    cmd, args = action
+    restart_xml = ("    <RestartOnFailure>\n      <Interval>PT1M</Interval>\n      <Count>3</Count>\n"
+                   "    </RestartOnFailure>\n") if restart else ""
+    trigger_xml = "\n".join(triggers)
+    return (
         '<?xml version="1.0" encoding="UTF-16"?>\n'
         f'<Task version="1.4" xmlns="{XML_NS}">\n'
         "  <RegistrationInfo>\n"
-        f"    <Description>{escape(f'profile-wrap {ctx.profile}: {job.name} ({job.rule.describe()})')}</Description>\n"
+        f"    <Description>{escape(description)}</Description>\n"
         f"    <URI>\\{escape(name)}</URI>\n"
         "  </RegistrationInfo>\n"
         "  <Triggers>\n"
-        f"{_trigger_xml(job.rule)}\n"
+        f"{trigger_xml}\n"
         "  </Triggers>\n"
         "  <Principals>\n"
         '    <Principal id="Author">\n'
@@ -149,7 +186,7 @@ def render_task_xml(ctx: Context, job: Job) -> Artifact:
         "    </Principal>\n"
         "  </Principals>\n"
         "  <Settings>\n"
-        "    <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>\n"
+        f"    <MultipleInstancesPolicy>{instances}</MultipleInstancesPolicy>\n"
         "    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>\n"
         "    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>\n"
         "    <AllowHardTerminate>true</AllowHardTerminate>\n"
@@ -158,10 +195,10 @@ def render_task_xml(ctx: Context, job: Job) -> Artifact:
         "    <AllowStartOnDemand>true</AllowStartOnDemand>\n"
         "    <Enabled>true</Enabled>\n"
         "    <Hidden>false</Hidden>\n"
-        f"    <WakeToRun>{wake}</WakeToRun>\n"
+        f"    <WakeToRun>{str(wake).lower()}</WakeToRun>\n"
         f"    <ExecutionTimeLimit>{limit}</ExecutionTimeLimit>\n"
         "    <Priority>7</Priority>\n"
-        f"{restart}"
+        f"{restart_xml}"
         "  </Settings>\n"
         '  <Actions Context="Author">\n'
         "    <Exec>\n"
@@ -172,7 +209,6 @@ def render_task_xml(ctx: Context, job: Job) -> Artifact:
         "  </Actions>\n"
         "</Task>\n"
     )
-    return Artifact("windows", job.name, "task-xml", name, filename=f"{name}.xml", text=text)
 
 
 def windows_commands(ctx: Context, art: Artifact, xml_path: str) -> List[List[str]]:
@@ -338,7 +374,8 @@ def launchd_remove_commands(ctx: Context, label: str) -> List[List[str]]:
 
 def render(backend: str, ctx: Context, jobs: Sequence[Job]) -> List[Artifact]:
     if backend == "windows":
-        return [render_task_xml(ctx, j) for j in jobs]
+        shared = [j for j in jobs if not j.long_lived]
+        return render_shared_tasks(ctx, shared) + [render_task_xml(ctx, j) for j in jobs if j.long_lived]
     if backend == "systemd":
         return [a for j in jobs for a in render_systemd(ctx, j)]
     if backend == "cron":

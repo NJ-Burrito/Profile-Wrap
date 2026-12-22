@@ -62,7 +62,7 @@ and no relative path in any entry.
 
 | OS | Mechanism | Catch-up after sleep or shutdown |
 |---|---|---|
-| Windows | Task Scheduler: one XML file per job in `data/schedule/`, registered with `schtasks /Create /XML ... /F` | `StartWhenAvailable`: a missed run starts when the machine is back |
+| Windows | Task Scheduler: one task for all jobs, its XML in `data/schedule/`, registered with `schtasks /Create /XML ... /F` | `StartWhenAvailable`: a missed run starts when the machine is back |
 | Linux with a user session | `systemctl --user` timers with `Persistent=true` and `RandomizedDelaySec` | `Persistent=true` runs a missed timer at the next start |
 | Linux without one | a marked block in your crontab (`# BEGIN profile-wrap:<profile>` to `# END profile-wrap:<profile>`), each line wrapped in `flock -n` | none: cron has no catch-up |
 | macOS | LaunchAgents `io.profile_wrap.<profile>.<job>.plist` loaded with `launchctl bootstrap gui/<uid>` | launchd runs a missed interval once after wake, but cannot wake the Mac |
@@ -72,10 +72,19 @@ and no relative path in any entry.
 
 ### Windows
 
+- All jobs share one task, `profile-wrap-<profile>-scheduler`. It carries every job's trigger and runs
+  `profile-wrap run-due <jobs>`: one process that starts whatever is due, side by side, checks again while a job
+  is running, and exits. Nothing stays in memory between runs. The board is a server, so it keeps its own task, and
+  jobs with `wake: true` share a second task, so that a 15-minute job never wakes the machine.
+- `install` replaces the one-task-per-job entries of 0.7.0 and older. `--only` adds a job to the shared task and
+  `remove --only` takes one out; the other jobs stay.
+- No window opens and nothing takes the focus: every program a job starts gets `CREATE_NO_WINDOW`
+  (`tests/test_sched_run_due.py` fails on a call without it).
 - The action is `pythonw.exe` when it sits next to the interpreter (no console window), else `python.exe`.
 - Settings: `StartWhenAvailable` on; `WakeToRun` only for a job whose config sets `wake: true`;
-  `MultipleInstancesPolicy` is `IgnoreNew`; an execution limit per job (the job's timeout plus five minutes);
-  restart on failure and a logon trigger for the board.
+  `MultipleInstancesPolicy` is `Parallel` for the shared task (a second trigger waits for the first process's lock)
+  and `IgnoreNew` for the board; an execution limit (the jobs' timeouts together plus half an hour; each job also
+  has its own timeout); restart on failure and a logon trigger for the board.
 - The XML is written as UTF-16 with a byte order mark, which `schtasks` requires.
 
 ### Linux

@@ -102,6 +102,31 @@ def test_windows_task_scheduler_xml_golden():
     check("windows.txt", "".join(parts) + section("commands", tokenise("\n".join(cmds), tok)))
 
 
+def test_windows_shared_task_golden():
+    ctx, tok = windows_ctx()
+    arts = bk.render("windows", ctx, golden_jobs())
+    check("windows-shared.txt", "".join(section(a.filename, tokenise(a.text, tok)) for a in arts))
+
+
+def test_windows_every_job_but_the_board_shares_one_task_and_wake_jobs_a_second():
+    ctx, _ = windows_ctx()
+    ns = {"t": bk.XML_NS}
+    jobs = golden_jobs()
+    shared, wake, board = bk.render("windows", ctx, jobs)
+    assert [a.name for a in (shared, wake, board)] == [
+        "profile-wrap-demo-scheduler", "profile-wrap-demo-scheduler-wake", "profile-wrap-demo-board"]
+    assert set(shared.jobs) | set(wake.jobs) == {j.name for j in jobs} - {"board"}
+    assert set(wake.jobs) == {j.name for j in jobs if j.wake}
+    roots = [ET.fromstring(a.text.split("?>", 1)[1]) for a in (shared, wake)]
+    assert [r.find("t:Settings/t:WakeToRun", ns).text for r in roots] == ["false", "true"], "a 15-minute job never wakes the machine"
+    args = [r.find("t:Actions/t:Exec/t:Arguments", ns).text for r in roots]
+    assert args[0] == args[1] and "run-due " in args[0] and all(j.name in args[0] for j in jobs if not j.long_lived)
+    for r in roots:
+        assert r.find("t:Settings/t:MultipleInstancesPolicy", ns).text == "Parallel", "a second trigger waits for the lock"
+        assert r.find("t:Settings/t:StartWhenAvailable", ns).text == "true"
+        assert r.find("t:Actions/t:Exec/t:Command", ns).text.endswith("pythonw.exe")
+
+
 def test_windows_xml_is_well_formed_and_has_the_required_settings():
     ctx, _ = windows_ctx()
     ns = {"t": bk.XML_NS}

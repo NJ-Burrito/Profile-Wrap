@@ -3,14 +3,14 @@
   "owner": { "name": "Profile-Wrap contributors", "url": "https://github.com/NJ-Burrito" },
   "metadata": {
     "description": "Profile-Wrap: plan, write, check and ship LinkedIn posts from Claude Code.",
-    "version": "0.7.0"
+    "version": "0.8.0"
   },
   "plugins": [
     {
       "name": "profile-wrap",
       "source": "./plugins/profile-wrap",
       "description": "Fact-gated LinkedIn posts with Arabic and English first-class. Drafts, gates, review board posting through your own official API app, and approved actions in your own browser.",
-      "version": "0.7.0",
+      "version": "0.8.0",
       "license": "MIT",
       "category": "productivity",
       "keywords": ["linkedin", "content", "official-api", "arabic", "bilingual"]

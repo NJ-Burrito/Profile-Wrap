@@ -7,6 +7,9 @@ from .base import Provider, ProviderError, Result, schema_instruction
 from .wire import post_json
 
 API_VERSION = "2023-06-01"
+# Claude 5 models always think, and thinking counts toward max_tokens: without room for it a short cap ends in
+# an empty answer. Only used tokens are billed.
+THINKING_ROOM = 8000
 
 
 class AnthropicProvider(Provider):
@@ -16,7 +19,8 @@ class AnthropicProvider(Provider):
         sys_text = system
         if json_schema:
             sys_text = (system + "\n\n" if system else "") + schema_instruction(json_schema)
-        payload: Dict[str, Any] = {"model": self.model, "max_tokens": max_tokens, "messages": messages}
+        payload: Dict[str, Any] = {"model": self.model, "max_tokens": max_tokens + THINKING_ROOM,
+                                   "messages": messages}
         if sys_text:
             payload["system"] = sys_text
         obj = post_json(f"{self.base_url}/v1/messages",
@@ -25,6 +29,8 @@ class AnthropicProvider(Provider):
         if not isinstance(blocks, list):
             raise ProviderError("bad_response", "the answer had no content list")
         text = "".join(b.get("text", "") for b in blocks if isinstance(b, dict) and b.get("type") == "text")
+        if not text:
+            raise ProviderError("bad_response", f"the answer had no text (stop reason: {obj.get('stop_reason')})")
         u = obj.get("usage") or {}
         return Result(text=text, raw_id=str(obj.get("id", "")),
                       usage={"input_tokens": int(u.get("input_tokens", 0) or 0),

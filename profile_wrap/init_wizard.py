@@ -223,11 +223,12 @@ def _git(ws: Path, *args: str) -> subprocess.CompletedProcess:
                        ("GIT_COMMITTER_EMAIL", "profile-wrap@example.invalid")):
         existing = subprocess.run([git, "config", "--get",
                                    "user.name" if "NAME" in key else "user.email"],
-                                  cwd=str(ws), capture_output=True, text=True).stdout.strip()
+                                  cwd=str(ws), capture_output=True, text=True,
+                                  creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout.strip()
         if not existing:
             env[key] = value
     return subprocess.run([git, *args], cwd=str(ws), capture_output=True, text=True,
-                          timeout=120, env=env)
+                          timeout=120, env=env, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
 
 
 def _commit(ws: Path) -> str:

@@ -207,6 +207,10 @@ def install(workspace: Path, cfg: Mapping[str, Any], *, backend: Optional[str] =
                               "(set schedule.jobs.<name>.enabled to true)")
     if res.errors:
         return res
+    old_windows = [e for e in recorded(ws) if e.get("backend") == "windows"] if backend == "windows" else []
+    if only and old_windows:  # the jobs share a task: adding one must not drop the others
+        enabled = {j.name for j in jobs_from_config(cfg)}
+        only = sorted(set(only) | ({e.get("job") for e in old_windows} & enabled))
     jobs = localised_jobs(cfg, only, local_tz)
     if not jobs:
         res.notes.append("no job is enabled: nothing to install")
@@ -221,8 +225,9 @@ def install(workspace: Path, cfg: Mapping[str, Any], *, backend: Optional[str] =
     stamp = _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds")
 
     def record(art: bk.Artifact, path: str = "") -> None:
-        created.append({"backend": backend, "job": art.job, "kind": art.kind, "name": art.name,
-                        "path": path, "installed_at": stamp})
+        for job in art.jobs or (art.job,):
+            created.append({"backend": backend, "job": job, "kind": art.kind, "name": art.name,
+                            "path": path, "installed_at": stamp})
 
     if backend == "windows":
         for art in arts:
@@ -231,6 +236,12 @@ def install(workspace: Path, cfg: Mapping[str, Any], *, backend: Optional[str] =
             for cmd in bk.windows_commands(ctx, art, str(xml_path)):
                 res.actions.append(Action("run", " ".join(cmd)))
             record(art, str(xml_path))
+        # entries this install no longer uses: the one-task-per-job entries of 0.7.0 and older
+        stale = {e["name"]: e for e in old_windows if e["name"] not in {a.name for a in arts}}
+        for e in stale.values():
+            res.actions.append(Action("run", f"schtasks /Delete /TN {e['name']} /F"))
+            if e.get("path"):
+                res.actions.append(Action("remove-file", e["path"]))
     elif backend == "systemd":
         udir = _systemd_dir(ctx)
         for art in arts:
@@ -270,15 +281,21 @@ def install(workspace: Path, cfg: Mapping[str, Any], *, backend: Optional[str] =
 
     done: List[Dict[str, Any]] = []
     if backend == "windows":
-        for art, entry in zip(arts, created):
-            p = Path(entry["path"])
+        for art in arts:
+            p = ws / "data" / "schedule" / art.filename
             p.parent.mkdir(parents=True, exist_ok=True)
             atomic_write_bytes(p, _utf16(art.text))
             rc, out = run(bk.windows_commands(ctx, art, str(p))[0], None)
             if rc != 0:
                 _write_entries(ws, lambda cur, d=done: _merge(cur, d))
                 return fail(f"schtasks could not register {art.name}: {out}")
-            done.append(entry)
+            done += [e for e in created if e["name"] == art.name]
+        gone = set()
+        for name, e in stale.items():
+            if _delete_windows_task(name, run, res.errors):
+                _unlink(e.get("path"))
+                gone.add(("windows", name))
+        _write_entries(ws, lambda cur: [e for e in cur if (e.get("backend"), e.get("name")) not in gone])
     elif backend == "systemd":
         udir = _systemd_dir(ctx)
         udir.mkdir(parents=True, exist_ok=True)
@@ -322,6 +339,14 @@ def _merge(current: List[Dict[str, Any]], new: List[Dict[str, Any]]) -> List[Dic
 
 # --------------------------------------------------------------------------- remove
 
+def _delete_windows_task(name: str, run: Runner, errors: List[str]) -> bool:
+    rc, out = run(["schtasks", "/Delete", "/TN", name, "/F"], None)
+    if rc != 0 and "cannot find" not in out.lower() and "does not exist" not in out.lower():
+        errors.append(f"schtasks could not delete {name}: {out}")
+        return False
+    return True
+
+
 def remove(workspace: Path, cfg: Mapping[str, Any], *, only: Optional[Sequence[str]] = None,
            dry_run: bool = False, run: Runner = default_run, ctx: Optional[bk.Context] = None) -> Result:
     """Delete exactly the entries recorded in ``created_schedule`` (optionally only some jobs)."""
@@ -332,22 +357,34 @@ def remove(workspace: Path, cfg: Mapping[str, Any], *, only: Optional[Sequence[s
     if not entries:
         res.notes.append("nothing recorded: no scheduler entries were created by profile-wrap in this workspace")
         return res
+    if only:  # a shared Windows task keeps its other jobs: register it again without the removed ones
+        names = {e["name"] for e in entries if e["backend"] == "windows"}
+        enabled = {j.name for j in jobs_from_config(cfg)}
+        keep = sorted({e["job"] for e in recorded(ws) if e["name"] in names and e["job"] not in only} & enabled)
+        if keep:
+            if not dry_run:
+                _write_entries(ws, lambda cur: [e for e in cur if not (e["name"] in names and e.get("job") in only)])
+            again = install(ws, cfg, backend="windows", only=keep, dry_run=dry_run, run=run, ctx=ctx)
+            res.actions, res.errors = again.actions, again.errors
+            entries = [e for e in entries if e["name"] not in names]
     removed: List[Dict[str, Any]] = []
+    windows_done: set = set()
     profile = cfg.get("profile_id", "default")
     uid = os.getuid() if hasattr(os, "getuid") else 501
     cron_done = False
     for e in entries:
         b = e["backend"]
-        if b == "windows":
+        if b == "windows" and e["name"] in windows_done:
+            pass  # another job of a task that is already gone
+        elif b == "windows":
             res.actions.append(Action("run", f"schtasks /Delete /TN {e['name']} /F"))
             if e.get("path"):
                 res.actions.append(Action("remove-file", e["path"]))
             if not dry_run:
-                rc, out = run(["schtasks", "/Delete", "/TN", e["name"], "/F"], None)
-                if rc != 0 and "cannot find" not in out.lower() and "does not exist" not in out.lower():
-                    res.errors.append(f"schtasks could not delete {e['name']}: {out}")
+                if not _delete_windows_task(e["name"], run, res.errors):
                     continue
                 _unlink(e.get("path"))
+            windows_done.add(e["name"])
         elif b == "systemd":
             res.actions.append(Action("run", f"systemctl --user disable --now {e['name']}"))
             res.actions.append(Action("remove-file", e["path"]))

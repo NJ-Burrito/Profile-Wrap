@@ -13,7 +13,7 @@ files.
 | Tier | Default model | Default effort | Used for |
 |---|---|---|---|
 | lead | `opus` | `medium` | your own session: it plans, decides and talks to you. profile-wrap never starts it. |
-| standard | `sonnet` | `high` | drafting, review seats, research, fixing a failed render or gate |
+| standard | `sonnet` | `medium` (`high` on Sonnet 5.5) | drafting, review seats, research, fixing a failed render or gate |
 | economy | `haiku` | `low` | short drafts, comment and note drafts, metrics summaries, visual crew work |
 
 The rule: a failed economy stage moves up to standard **once**; a failed standard stage stops and

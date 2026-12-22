@@ -66,7 +66,8 @@ def _env(extra: Dict[str, str]) -> Dict[str, str]:
 
 def _profile_wrap(args: List[str], env: Dict[str, str], timeout: float = 180.0) -> "subprocess.CompletedProcess[str]":
     return subprocess.run([sys.executable, "-m", "profile_wrap"] + args, env=env, capture_output=True,
-                          text=True, encoding="utf-8", errors="replace", timeout=timeout)
+                          text=True, encoding="utf-8", errors="replace", timeout=timeout,
+                          creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
 
 
 def _tail(proc: "subprocess.CompletedProcess[str]", n: int = 300) -> str:
@@ -304,7 +305,8 @@ def _cmd_down(args: argparse.Namespace) -> int:
     if pid:
         try:
             if sys.platform == "win32":
-                subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"], capture_output=True)
+                subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"], capture_output=True,
+                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             else:
                 os.kill(pid, signal.SIGTERM)
         except OSError:

@@ -35,7 +35,7 @@ def _ffmpeg() -> str:
 def load_mono(path: Path) -> array.array:
     """Any ffmpeg-readable audio file as mono 44.1 kHz int16 samples."""
     res = subprocess.run([_ffmpeg(), "-v", "error", "-i", str(path), "-ac", "1", "-ar", str(SR), "-f", "s16le", "-"],
-                         capture_output=True, timeout=120)
+                         capture_output=True, timeout=120, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     if res.returncode != 0 or not res.stdout:
         raise VisualsError(f"{Path(path).name} does not decode: {res.stderr.decode('utf-8', 'replace').strip()[:160]}")
     a = array.array("h")

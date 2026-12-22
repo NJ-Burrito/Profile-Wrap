@@ -135,7 +135,7 @@ def test_prompt_rendering():
 
 
 def test_models_come_from_the_tier_map(cfg):
-    assert cr.resolve_model(cfg, "standard") == {"alias": "sonnet", "effort": "high"}
+    assert cr.resolve_model(cfg, "standard") == {"alias": "sonnet", "effort": "medium"}
     assert cr.resolve_model(cfg, "economy") == {"alias": "haiku", "effort": "low"}
     with pytest.raises(cr.ToolPolicyError):
         cr.resolve_model(cfg, "lead")

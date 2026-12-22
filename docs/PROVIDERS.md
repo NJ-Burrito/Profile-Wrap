@@ -8,7 +8,7 @@ to the provider you chose.
 | id | what it talks to | key needed | default model (edit it) |
 |---|---|---|---|
 | `claude-code` | your installed, unmodified `claude` CLI, through `claude_runner` | no | `sonnet` alias |
-| `anthropic` | Anthropic Messages API | yes | `claude-sonnet-5-5` |
+| `anthropic` | Anthropic Messages API | yes | `claude-sonnet-5-6` |
 | `openai` | OpenAI chat completions | yes | `gpt-4o-mini` |
 | `openrouter` | OpenRouter chat completions | yes | `openrouter/auto` |
 | `ollama` | local server at `http://localhost:11434/v1` | no | `llama3.2` |

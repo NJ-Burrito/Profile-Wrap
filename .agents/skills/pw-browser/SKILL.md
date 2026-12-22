@@ -7,7 +7,7 @@ description: Work on LinkedIn in the user's own open browser. Use for "read my f
 
 Read and act in the browser window where the user is already signed in. It is their own browser, account and
 session, so there is nothing to sign in to and nothing to disguise. The command is
-`profile-wrap` (install with `uv tool install https://github.com/NJ-Burrito/Profile-Wrap/releases/download/v0.7.0/profile_wrap-0.7.0-py3-none-any.whl`; check with `profile-wrap --version`).
+`profile-wrap` (install with `uv tool install https://github.com/NJ-Burrito/Profile-Wrap/releases/download/v0.8.0/profile_wrap-0.8.0-py3-none-any.whl`; check with `profile-wrap --version`).
 
 ## First step: update check
 

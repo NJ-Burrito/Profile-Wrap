@@ -193,6 +193,25 @@ def cmd_run(args: argparse.Namespace) -> int:
     return out.exit
 
 
+def cmd_run_due(args: argparse.Namespace) -> int:
+    unknown = sorted(set(args.jobs) - set(JOB_TABLE))
+    if unknown:
+        print(f"FAIL unknown job: {', '.join(unknown)} (known: {', '.join(sorted(JOB_TABLE))})")
+        return USAGE
+    try:
+        ws = _ws(args)
+        cfg = _cfg(ws)
+        outs = runner.run_due(ws, cfg, args.jobs)
+    except Exception as exc:  # noqa: BLE001 - a scheduled run must leave a trace, not vanish under pythonw
+        runner.write_crash_log(Path(args.workspace or Path.cwd()), "run-due", exc)
+        print(f"FAIL {exc}")
+        return FAIL
+    # Each job's own result is in runs.jsonl; one failed job must not mark the shared task as failed.
+    _emit(args, {"ran": [{"job": o.job, "exit": o.exit, "status": o.status} for o in outs]},
+          [f"{o.job}: {o.status} (exit {o.exit})" for o in outs] or ["nothing is due"])
+    return OK
+
+
 def cmd_daemon(args: argparse.Namespace) -> int:
     ws = _ws(args)
     cfg = _cfg(ws)
@@ -253,6 +272,12 @@ def register(subparsers: Any) -> None:
     p.add_argument("--force", action="store_true", help="ignore the 'ran recently' rule")
     p.add_argument("--no-jitter", action="store_true", help="skip the jitter sleep (systemd does its own)")
     p.set_defaults(func=_safe(cmd_run))
+
+    p = subparsers.add_parser("run-due", help="run every job that is due, from one process (the Windows task calls this)")
+    _common(p)
+    p.add_argument("jobs", nargs="*", metavar="job",
+                   help="only these jobs (default: every enabled one)")
+    p.set_defaults(func=_safe(cmd_run_due))
 
     p = subparsers.add_parser("daemon", help="foreground scheduler for containers and servers")
     _common(p)

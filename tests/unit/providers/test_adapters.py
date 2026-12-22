@@ -5,6 +5,7 @@ import pytest
 
 from prov_helpers import FAKE_ANTHROPIC, FAKE_GEMINI, FAKE_OPENAI, FAKE_OPENROUTER
 from profile_wrap.providers import ProviderError, get_provider
+from profile_wrap.providers.adapter_anthropic import THINKING_ROOM
 
 MSGS = [{"role": "user", "content": "hello"}]
 
@@ -23,7 +24,14 @@ def test_anthropic_request_and_answer(mock, nokeychain):
     assert r.usage == {"input_tokens": 5, "output_tokens": 2}
     q = mock.last()
     assert q["headers"]["x-api-key"] == FAKE_ANTHROPIC and q["headers"]["anthropic-version"]
-    assert q["json"] == {"model": "m1", "max_tokens": 50, "system": "be brief", "messages": MSGS}
+    assert q["json"] == {"model": "m1", "max_tokens": 50 + THINKING_ROOM, "system": "be brief", "messages": MSGS}
+
+
+def test_anthropic_answer_without_text_is_an_error_not_an_empty_draft(mock, nokeychain):
+    mock.reply("/v1/messages", {"id": "x", "stop_reason": "max_tokens", "content": [{"type": "thinking", "thinking": ""}]})
+    p = get_provider("anthropic", None, mock.url, environ=env("anthropic", FAKE_ANTHROPIC))
+    with pytest.raises(ProviderError, match="max_tokens"):
+        p.complete("", MSGS)
 
 
 def test_anthropic_json_schema_goes_into_the_system_text(mock, nokeychain):

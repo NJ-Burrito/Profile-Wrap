@@ -5,6 +5,14 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-22
+
+### Fixed
+
+- The desktop app opens on a new computer. With no workspace it closed without a message; it now creates the practice account (Maya Rivera) it promises and opens on it.
+- `profile-wrap init --demo --workspace <folder>` creates the demo in that folder. It used to ignore the folder and use a temporary one.
+- Windows: if the app cannot create its first workspace, it says so in a message box.
+
 ## [0.8.0] - 2026-12-22
 
 ### Added

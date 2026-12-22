@@ -58,6 +58,8 @@ jobs:
           - { label: macos-arm64, os: macos-latest }
           - { label: macos-x64, os: macos-26-intel }
           - { label: linux-x64, os: ubuntu-latest }
+    # GitHub sometimes has no Mac runner: the release then goes out without that Mac file.
+    continue-on-error: ${{ startsWith(matrix.label, 'macos') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

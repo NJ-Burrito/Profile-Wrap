@@ -12,6 +12,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- CI: when GitHub has no free machine for a job, the job is asked for again by itself. A job that ran and failed is never retried.
 - `profile-wrap facts verify` and `stats verify` take `--approved "<your words>"`: an entry you approved in a chat can be verified without opening a terminal. Your words are kept in the register. Workers and scheduled jobs are still refused.
 - `docs/references/compliance.md` changed, so earlier risk acknowledgements lapse until you accept the new text.
 

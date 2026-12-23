@@ -107,7 +107,7 @@ because a tool, the facts file, the config or a BOM is missing; each gives a rea
 ```text
 profile-wrap facts add --claim "..." --numbers "30 minutes" --source notes/x.md
 profile-wrap facts lint
-profile-wrap facts verify F01 --evidence notes/x.md        # terminal only
+profile-wrap facts verify F01 --evidence notes/x.md        # you, in a terminal
 profile-wrap facts export [--verified-only]
 profile-wrap stats add --stat "..." --numbers "60%" --url https://... --grade A
 profile-wrap stats expire [--dry-run]
@@ -116,6 +116,8 @@ profile-wrap stats verify S01 --evidence https://...
 
 `verify` refuses without an interactive terminal and refuses when `PROFILE_WRAP_WORKER=1`, which every agent
 and scheduled job runs with. It asks you to type the id back. The verifier name and date are recorded.
+When you approved that exact entry in a chat, the assistant may pass your own words with `--approved "..."`; they are
+kept in `verified_by`, so the register shows how it was approved. Workers and scheduled jobs are still refused.
 "Verifier is not author" is a convention here, not something the software can enforce for one user.
 Third-party stats must be grade A, verified and unexpired before a post may quote them.
 

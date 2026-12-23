@@ -1,0 +1,34 @@
+name: retry when no runner was free
+# GitHub cancels a job that gets no machine in 15 minutes ("not acquired by Runner"). The tests never started, so the
+# failed jobs are asked for again. A job that really ran and failed is never retried.
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+
+permissions:
+  actions: write
+  checks: read
+
+jobs:
+  retry:
+    if: contains(fromJSON('["failure","cancelled"]'), github.event.workflow_run.conclusion) && github.event.workflow_run.run_attempt < 9
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run again only if every failed job never got a machine
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          jobs=$(gh api --paginate "repos/$REPO/actions/runs/$RUN/jobs?filter=latest" \
+            --jq '.jobs[] | select(.conclusion != "success" and .conclusion != "skipped") | .id')
+          [ -n "$jobs" ] || { echo "nothing failed"; exit 0; }
+          for id in $jobs; do
+            notes=$(gh api "repos/$REPO/check-runs/$id/annotations" --jq '.[].message')
+            if ! grep -q "not acquired by Runner" <<<"$notes"; then
+              echo "job $id ran and failed, or was cancelled by a person: not retried"; exit 0
+            fi
+          done
+          gh run rerun "$RUN" --failed -R "$REPO"

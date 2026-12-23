@@ -160,6 +160,22 @@ def test_verify_refuses_when_profile_wrap_worker_is_set_even_with_a_tty(ws):
     assert load_fixture(ws).get("F03").status == "draft"
 
 
+def test_verify_records_a_chat_approval_and_still_refuses_a_worker(ws):
+    def never(prompt):
+        pytest.fail("asked in a chat approval")
+
+    with pytest.raises(reg.VerifyRefused, match="PROFILE_WRAP_WORKER=1"):
+        verify(ws, tty=Tty(False), approval="post it", env={"PROFILE_WRAP_WORKER": "1"})
+    with pytest.raises(reg.VerifyRefused, match="no interactive terminal"):
+        verify(ws, tty=Tty(False), approval="  ")
+    with pytest.raises(reg.VerifyRefused, match="evidence file not found"):
+        verify(ws, tty=Tty(False), approval="post it", evidence="notes/missing.md")
+    assert load_fixture(ws).get("F03").status == "draft"
+    verify(ws, tty=Tty(False), approval="post it | now", verifier="maya", ask=never)
+    e = load_fixture(ws).get("F03")
+    assert e.status == "verified" and e.row["verified_by"] == 'maya (in chat: "post it / now")'
+
+
 def test_verify_success_records_who_when_and_evidence(ws):
     e = verify(ws, verifier="maya", on_date=dt.date(2026, 10, 2))
     assert e.status == "verified" and e.row["verified_by"] == "maya" and e.row["verified_at"] == "2026-10-02"

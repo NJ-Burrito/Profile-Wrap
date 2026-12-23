@@ -256,12 +256,13 @@ class VerifyRefused(Exception):
     """The verification gate said no; the message is the readable reason."""
 
 
-def check_verify_allowed(env: Mapping[str, str] | None = None, tty: Callable[[], bool] = is_tty) -> None:
+def check_verify_allowed(env: Mapping[str, str] | None = None, tty: Callable[[], bool] = is_tty, approval: str = "") -> None:
     env_map: Mapping[str, str] = os.environ if env is None else env
     if env_map.get("PROFILE_WRAP_WORKER", "") == "1":
         raise VerifyRefused("refused: PROFILE_WRAP_WORKER=1. An agent cannot mark a fact verified; only the user can, in a terminal.")
-    if not tty():
-        raise VerifyRefused("refused: no interactive terminal. Run `profile-wrap facts verify` yourself in a terminal; scripts and agents cannot verify.")
+    if not tty() and not approval:
+        raise VerifyRefused("refused: no interactive terminal. Run `profile-wrap facts verify` yourself in a terminal, or, after you approved this "
+                            "exact entry in a chat, have your words recorded with --approved \"...\".")
 
 
 def _check_evidence(workspace: Path, evidence: str) -> str:
@@ -280,9 +281,11 @@ def _check_evidence(workspace: Path, evidence: str) -> str:
 
 def verify_entry(path: Path, kind: str, ident: str, evidence: str, *, workspace: Path, verifier: str = "",
                  env: Mapping[str, str] | None = None, tty: Callable[[], bool] = is_tty,
-                 ask: Callable[[str], str] = input, on_date: _dt.date | None = None) -> Entry:
-    """Mark one entry verified after the checks: not a worker, a real terminal, evidence, typed confirmation."""
-    check_verify_allowed(env, tty)
+                 ask: Callable[[str], str] = input, on_date: _dt.date | None = None, approval: str = "") -> Entry:
+    """Mark one entry verified after the checks: not a worker, evidence, and either a typed confirmation in a real terminal
+    or `approval`: the user's own words from a chat, kept in the register beside their name."""
+    approval = " ".join(approval.replace("|", "/").split())
+    check_verify_allowed(env, tty, approval)
     reg = load_register(path, kind)
     entry = reg.get(ident)
     if entry is None:
@@ -290,14 +293,14 @@ def verify_entry(path: Path, kind: str, ident: str, evidence: str, *, workspace:
     ev = _check_evidence(workspace, evidence)
     if kind == "stat" and entry.grade not in GRADES:
         raise VerifyRefused(f"refused: {ident} has no grade A/B/C/X")
-    answer = ask(f"{ident}: {entry.text}\n  numbers: {entry.numbers_raw}\n  evidence: {ev}\n"
+    answer = ident if approval else ask(f"{ident}: {entry.text}\n  numbers: {entry.numbers_raw}\n  evidence: {ev}\n"
                  f"Type {ident} to confirm you checked the evidence yourself: ").strip()
     if answer != ident:
         raise VerifyRefused("cancelled: confirmation did not match")
     row = next(r for r in reg.table.rows if r.get("id", "").strip() == ident)
     reg.table.ensure_columns(["status", "verified_by", "verified_at"] + (["evidence"] if kind == "fact" else []))
     row["status"] = "verified"
-    row["verified_by"] = verifier or _default_verifier()
+    row["verified_by"] = (verifier or _default_verifier()) + (f' (in chat: "{approval}")' if approval else "")
     row["verified_at"] = (on_date or today()).isoformat()
     if kind == "fact":
         row["evidence"] = ev

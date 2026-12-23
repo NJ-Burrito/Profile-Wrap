@@ -118,7 +118,8 @@ def _verify(args, kind: str) -> int:
     ws = _ws(args)
     path = _facts_file(ws) if kind == "fact" else _stats_file(ws)
     try:
-        e = reg.verify_entry(path, kind, args.id, args.evidence, workspace=ws, verifier=args.verifier or "")
+        e = reg.verify_entry(path, kind, args.id, args.evidence, workspace=ws, verifier=args.verifier or "",
+                             approval=args.approved or "")
     except reg.VerifyRefused as exc:
         print(f"FAIL {exc}", file=sys.stderr)
         return EXIT_FAIL
@@ -173,10 +174,12 @@ def register(subparsers) -> None:
     p.add_argument("--today", help=argparse.SUPPRESS)
     _common(p)
     p.set_defaults(func=_stale)
-    p = fs.add_parser("verify", help="mark a fact verified (terminal only, never from an agent)")
+    p = fs.add_parser("verify", help="mark a fact verified (you in a terminal, or your recorded chat approval)")
     p.add_argument("id")
     p.add_argument("--evidence", required=True, help="file path or http(s) URL that shows the record")
     p.add_argument("--verifier")
+    p.add_argument("--approved", metavar="WORDS", help="the user's own words approving this exact entry in a chat; "
+                                                       "recorded in the register (never from a worker)")
     _common(p)
     p.set_defaults(func=lambda a: _verify(a, "fact"))
     p = fs.add_parser("export", help="print the register as JSON")
@@ -205,9 +208,11 @@ def register(subparsers) -> None:
     p.add_argument("--today", help=argparse.SUPPRESS)
     _common(p)
     p.set_defaults(func=_expire)
-    p = ss.add_parser("verify", help="mark a stat verified (terminal only)")
+    p = ss.add_parser("verify", help="mark a stat verified (you in a terminal, or your recorded chat approval)")
     p.add_argument("id")
     p.add_argument("--evidence", required=True)
     p.add_argument("--verifier")
+    p.add_argument("--approved", metavar="WORDS", help="the user's own words approving this exact entry in a chat; "
+                                                       "recorded in the register (never from a worker)")
     _common(p)
     p.set_defaults(func=lambda a: _verify(a, "stat"))

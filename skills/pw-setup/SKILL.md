@@ -71,7 +71,7 @@ step on an existing workspace with `profile-wrap init --section <name> --answers
 
 - **Facts are never marked verified by you.** Write them as `draft`. The user verifies each one in a
   terminal with `profile-wrap facts verify <ID> --evidence <path|url>`; the command refuses when run by an
-  agent. A gate proves traceability to the user's register, not that the register is true. Say so.
+  agent. Only after the user approved that exact claim in the chat, pass their own words with `--approved "..."`; never invent them. A gate proves traceability to the user's register, not that the register is true. Say so.
 - **Consent is typed by the user.** `profile-wrap config ack <action>` prompts for the phrase in a terminal.
   Never type it for them and never put it in an answers file you wrote yourself. Skipping keeps the
   safe default (draft only, human clicks).

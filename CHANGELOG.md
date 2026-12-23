@@ -12,6 +12,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- `profile-wrap facts verify` and `stats verify` take `--approved "<your words>"`: an entry you approved in a chat can be verified without opening a terminal. Your words are kept in the register. Workers and scheduled jobs are still refused.
 - `docs/references/compliance.md` changed, so earlier risk acknowledgements lapse until you accept the new text.
 
 ## [0.8.1] - 2026-12-22

@@ -5,6 +5,7 @@ on:
   pull_request:
   schedule:
     - cron: "17 4 * * 1"   # weekly: catches upstream drift on a quiet repo
+  workflow_dispatch:   # the full macOS set runs weekly and on request: three Mac jobs per push waited for each other, and GitHub cancels a job that gets no runner in 15 minutes
 
 permissions:
   contents: read
@@ -20,6 +21,9 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
         python: ["3.11", "3.12"]
+        exclude:   # one Mac job on a push (the required one); all of them weekly and on request
+          - os: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'none' || 'macos-latest' }}
+            python: "3.11"
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -41,7 +45,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '["ubuntu-latest","windows-latest","macos-latest"]' || '["ubuntu-latest","windows-latest"]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7

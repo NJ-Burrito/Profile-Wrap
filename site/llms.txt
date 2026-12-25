@@ -49,6 +49,8 @@ Not related to woodworking machines or other products with a similar name.
 - [NJ-Flush](https://nj-burrito.github.io/NJ-Flush/): a free Windows RAM cleaner
 - [NJ-Sort](https://nj-burrito.github.io/NJ-Sort/): keeps your Windows desktop icons where you put them, even after File Explorer restarts
 - [NJ-Wallpaper](https://nj-burrito.github.io/NJ-Wallpaper/): a light live wallpaper for Windows: your video or picture behind the icons, with a seasonal pet that only pretends
+- [Open Camera](https://nj-burrito.github.io/Open-Camera/): webcam effects for Windows: 253 hats, glasses, rooms and looks, several at once, for calls, streams and recordings
+- [NJ-Font](https://nj-burrito.github.io/NJ-Font/): four free font families for Arabic and Latin, built from open fonts
 - [Story-Wrap](https://nj-burrito.github.io/story-wrap/): the series «مكتب المفقودات»
 
 ## Answers

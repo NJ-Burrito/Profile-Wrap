@@ -59,7 +59,7 @@ It plans your week of posts, writes them in your voice and checks each one.
 
 [🌐 Website](https://nj-burrito.github.io/Profile-Wrap/) · [العربية](https://nj-burrito.github.io/Profile-Wrap/ar/)
 
-**More free tools by NJ-Burrito:** [QA-Wrap](https://nj-burrito.github.io/QA-Wrap/) · [Business-Wrap](https://nj-burrito.github.io/Business-Wrap/) · [NJ-Kit](https://nj-burrito.github.io/NJ-Kit/) · [NJ-Whip](https://nj-burrito.github.io/NJ-Whip/) · [Story-Wrap](https://nj-burrito.github.io/story-wrap/) · [NJ-Flush](https://nj-burrito.github.io/NJ-Flush/) (free Windows RAM cleaner) · [NJ-Sort](https://nj-burrito.github.io/NJ-Sort/) (keeps Windows desktop icons where you put them, even after File Explorer restarts) · [NJ-Wallpaper](https://nj-burrito.github.io/NJ-Wallpaper/) (a light live wallpaper for Windows) · [Portfolio](https://nj-burrito.github.io/)
+**More free tools by NJ-Burrito:** [QA-Wrap](https://nj-burrito.github.io/QA-Wrap/) · [Business-Wrap](https://nj-burrito.github.io/Business-Wrap/) · [NJ-Kit](https://nj-burrito.github.io/NJ-Kit/) · [NJ-Whip](https://nj-burrito.github.io/NJ-Whip/) · [Story-Wrap](https://nj-burrito.github.io/story-wrap/) · [NJ-Flush](https://nj-burrito.github.io/NJ-Flush/) (free Windows RAM cleaner) · [NJ-Sort](https://nj-burrito.github.io/NJ-Sort/) (keeps Windows desktop icons where you put them, even after File Explorer restarts) · [NJ-Wallpaper](https://nj-burrito.github.io/NJ-Wallpaper/) (a light live wallpaper for Windows) · [Open Camera](https://nj-burrito.github.io/Open-Camera/) (webcam effects for Windows) · [NJ-Font](https://nj-burrito.github.io/NJ-Font/) (free Arabic and Latin fonts) · [Portfolio](https://nj-burrito.github.io/)
 
 ### What you need first
 
@@ -262,6 +262,6 @@ No. It is an independent project by [Nader Alzghoul](https://www.linkedin.com/in
 
 <br>
 
-[For developers →](docs/FOR-DEVELOPERS.md) · More from NJ: [NJ-Kit](https://nj-burrito.github.io/NJ-Kit/) · [QA Wrap](https://nj-burrito.github.io/QA-Wrap/) · [Business-Wrap](https://nj-burrito.github.io/Business-Wrap/) · [NJ-Whip](https://nj-burrito.github.io/NJ-Whip/) · [NJ-Wallpaper](https://nj-burrito.github.io/NJ-Wallpaper/) · [Portfolio](https://nj-burrito.github.io/)
+[For developers →](docs/FOR-DEVELOPERS.md) · More from NJ: [NJ-Kit](https://nj-burrito.github.io/NJ-Kit/) · [QA Wrap](https://nj-burrito.github.io/QA-Wrap/) · [Business-Wrap](https://nj-burrito.github.io/Business-Wrap/) · [NJ-Whip](https://nj-burrito.github.io/NJ-Whip/) · [NJ-Wallpaper](https://nj-burrito.github.io/NJ-Wallpaper/) · [Open Camera](https://nj-burrito.github.io/Open-Camera/) · [NJ-Font](https://nj-burrito.github.io/NJ-Font/) · [Portfolio](https://nj-burrito.github.io/)
 
 Profile-Wrap is not affiliated with or endorsed by LinkedIn. Free and open source under the [MIT licence](LICENSE).

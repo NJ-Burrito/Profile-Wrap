@@ -12,8 +12,9 @@
 *.tiff
 brand/fonts/
 assets/fonts/
+!gui_assets/NJ*.woff2
 photos/
-# The OFL demo fonts are the one exception: force-add them (git add -f) and pin their hash in release/leak-allow.json
+# The OFL fonts that ship (site/fonts, gui_assets/NJ*.woff2) are the exception: pin each hash in release/leak-allow.json
 
 # Python
 __pycache__/

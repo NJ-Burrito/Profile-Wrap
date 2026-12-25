@@ -159,9 +159,12 @@ def test_assets_have_no_inline_code_no_external_origin_no_linkedin_logo():
     assert not re.search(r"<script(?![^>]*\bsrc=)", html) and "<style" not in html and ' style="' not in html
     for text in (html, js, css):
         assert not re.search(r"(https?:)?//(?!www\.w3\.org)[a-z0-9.-]+\.[a-z]{2,}", text, re.I), "external origin"
-        assert "innerHTML" not in text and "@import" not in text and "@font-face" not in text
+        assert "innerHTML" not in text and "@import" not in text
     assert "linkedin" not in (html + js + css).lower().replace("not affiliated with linkedin", "")
-    assert not list((REPO / "gui_assets").glob("*.woff*")) and not list((REPO / "gui_assets").glob("*.ttf"))
+    # one face only, the bundled NJ Sans from the app's own folder; no font file beyond the two OFL ones
+    assert "@font-face" not in html + js and re.findall(r"@font-face[^}]*url\(\"([^\"]+)", css) == ["NJSans.woff2"] and css.count("@font-face") == 1
+    assert sorted(p.name for p in (REPO / "gui_assets").glob("*.woff*")) == ["NJSans.woff2", "NJSerifDisplay.woff2"]
+    assert (REPO / "gui_assets" / "OFL-NJ-Font.txt").is_file() and not list((REPO / "gui_assets").glob("*.ttf"))
     assert 'lang="__LANG__" dir="__DIR__"' in html and 'aria-label="Screens"' in html and 'class="skip"' in html
 
 

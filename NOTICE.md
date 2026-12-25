@@ -10,7 +10,7 @@ Profile-Wrap is released under the MIT License (see `LICENSE`). Copyright (c) 20
 
 ## Fonts, photos and personal data
 
-This repository ships no commercial font, no personal photo and no personal data. The demo persona (Maya Rivera, Lantern Data Co-op) is fictional. Fonts you use in your own workspace are licensed to you, are listed in `docs/FONTS.md`, and stay out of git (`brand/fonts/` is ignored).
+This repository ships no commercial font, no personal photo and no personal data. The site and the app are set in NJ-Font (SIL Open Font License; `site/fonts/OFL-NJ-Font.txt`, `gui_assets/OFL-NJ-Font.txt`). The demo persona (Maya Rivera, Lantern Data Co-op) is fictional. Fonts you use in your own workspace are licensed to you, are listed in `docs/FONTS.md`, and stay out of git (`brand/fonts/` is ignored).
 
 ## Third-party software
 

@@ -31,7 +31,7 @@ SCREENS: Dict[str, str] = {"/": "home", "/board": "board", "/providers": "provid
                            "/settings": "settings", "/connect": "connect"}
 TITLES = {"home": "Home", "board": "Board", "providers": "Providers", "build": "Build", "settings": "Settings",
           "connect": "Connect LinkedIn"}
-ASSET_TYPES = {"gui.css": "text/css; charset=utf-8", "gui.js": "text/javascript; charset=utf-8",
+ASSET_TYPES = {"NJSans.woff2": "font/woff2", "gui.css": "text/css; charset=utf-8", "gui.js": "text/javascript; charset=utf-8",
                "mark.svg": "image/svg+xml", "intro.css": "text/css; charset=utf-8",
                "nj-signature.js": "text/javascript; charset=utf-8", "nj-signature.css": "text/css; charset=utf-8", "i18n/en.json": "application/json; charset=utf-8",
                "i18n/ar.json": "application/json; charset=utf-8"}

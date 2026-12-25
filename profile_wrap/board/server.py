@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, Optional, Tuple
 from urllib.parse import parse_qs, urlsplit
 
-from .. import __version__, config as config_mod, limits, policy, updates
+from .. import __version__, config as config_mod, limits, paths, policy, updates
 from ..notify import notify as desktop_notify
 from . import security
 from .actions import Decider
@@ -29,7 +29,9 @@ from .worker import Worker, recover_stuck
 APP_DIR = Path(__file__).resolve().parent / "app"
 I18N_DIR = Path(__file__).resolve().parent / "i18n"
 STATIC = {"/app/board.js": ("board.js", "text/javascript; charset=utf-8"),
-          "/app/board.css": ("board.css", "text/css; charset=utf-8")}
+          "/app/board.css": ("board.css", "text/css; charset=utf-8"),
+          "/app/NJSans.woff2": (paths.resource("gui_assets") / "NJSans.woff2", "font/woff2"),
+          "/app/NJSerifDisplay.woff2": (paths.resource("gui_assets") / "NJSerifDisplay.woff2", "font/woff2")}
 FAMILY_RE = re.compile(r"^[A-Za-z0-9 ._-]{1,60}$")
 DOCTOR_TTL = 30.0
 HORIZON_TTL = 20.0

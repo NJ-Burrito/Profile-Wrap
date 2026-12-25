@@ -1,5 +1,6 @@
 /* Profile-Wrap app. System fonts only: nothing is downloaded and no font file ships with the app.
    Palette: paper and ink by day, navy by night; rust and mustard for action; teal for good news. */
+@font-face { font-family: "NJ Sans"; font-weight: 200 900; font-display: swap; src: url("NJSans.woff2") format("woff2"); }
 :root {
   --bg: #f4efe1; --panel: #fffdf8; --panel-2: #f8f3e6; --ink: #1b1a2e; --muted: #5d5a70; --line: #e3dac4; --line-2: #d3c8ad;
   --accent: #b4491f; --accent-2: #8e3414; --accent-ink: #ffffff; --accent-soft: rgba(180, 73, 31, .09);
@@ -10,8 +11,8 @@
   --side-1: #1c2742; --side-2: #121a2f; --side-ink: #fbf6e8; --side-muted: #a9b0c6; --side-line: rgba(251, 246, 232, .12);
   --shadow: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 1px 2px rgba(27, 26, 46, .06), 0 14px 28px -18px rgba(27, 26, 46, .28);
   --shadow-up: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 2px 4px rgba(27, 26, 46, .08), 0 20px 34px -18px rgba(27, 26, 46, .34);
-  --font: var(--font-text, "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "SF Pro Text", Roboto, "Noto Sans", "Noto Sans Arabic", "Tahoma", sans-serif);
-  --display: var(--font-display, "Segoe UI Variable Display", "Segoe UI Semibold", "Segoe UI", system-ui, -apple-system, "Noto Sans Arabic", "Tahoma", sans-serif);
+  --font: var(--font-text, "NJ Sans", "Segoe UI", system-ui, -apple-system, "SF Pro Text", Roboto, "Noto Sans", "Noto Sans Arabic", "Tahoma", sans-serif);
+  --display: var(--font-display, "NJ Sans", "Segoe UI", system-ui, -apple-system, "Noto Sans Arabic", "Tahoma", sans-serif);
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
   --ease: cubic-bezier(.22, .8, .3, 1);
 }

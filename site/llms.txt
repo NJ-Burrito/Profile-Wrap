@@ -42,14 +42,14 @@ Not related to woodworking machines or other products with a similar name.
 ## Related
 
 - [Nader Alzghoul, QA Automation Engineer](https://nj-burrito.github.io/): the author
-- [NJ-Kit](https://nj-burrito.github.io/NJ-Kit/): a working method and 49 skills for Claude Code
+- [NJ-Kit](https://nj-burrito.github.io/NJ-Kit/): a working method in 63 skills
 - [QA-Wrap](https://nj-burrito.github.io/QA-Wrap/): browser extension that turns a test session into a bug report
-- [NJ-Whip](https://nj-burrito.github.io/NJ-Whip/): an on-screen whip that steers Claude Code
+- [NJ-Whip](https://nj-burrito.github.io/NJ-Whip/): an on-screen whip for Windows
 - [Business-Wrap](https://nj-burrito.github.io/Business-Wrap/): evidence in, one document in two languages
 - [NJ-Flush](https://nj-burrito.github.io/NJ-Flush/): a free Windows RAM cleaner
 - [NJ-Sort](https://nj-burrito.github.io/NJ-Sort/): keeps your Windows desktop icons where you put them, even after File Explorer restarts
 - [NJ-Wallpaper](https://nj-burrito.github.io/NJ-Wallpaper/): a light live wallpaper for Windows: your video or picture behind the icons, with a seasonal pet that only pretends
-- [Open Camera](https://nj-burrito.github.io/Open-Camera/): webcam effects for Windows: 253 hats, glasses, rooms and looks, several at once, for calls, streams and recordings
+- [NJ-Camera](https://nj-burrito.github.io/NJ-Camera/): webcam effects for Windows: 253 hats, glasses, rooms and looks, several at once, for calls, streams and recordings
 - [NJ-Font](https://nj-burrito.github.io/NJ-Font/): four free font families for Arabic and Latin, built from open fonts
 - [Story-Wrap](https://nj-burrito.github.io/story-wrap/): the series «مكتب المفقودات»
 

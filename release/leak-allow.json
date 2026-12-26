@@ -20,7 +20,7 @@
     {
       "rule": "media-unlisted",
       "sha256": "38c93f358fd676f042b31a5daad3f80bd2f966df0ceabe4d3db3cfa9eb27e24b",
-      "reason": "README hero animation (Profile-Wrap wordmark), synthetic demo content, IBM Plex Sans (OFL)"
+      "reason": "README hero animation (Profile-Wrap wordmark), synthetic demo content, NJ-Font (SIL OFL)"
     },
     {
       "rule": "media-unlisted",
@@ -69,17 +69,17 @@
     },
     {
       "rule": "media-unlisted",
-      "sha256": "62010bbb6c03aa28c385215ebbb4ef767006d684e3b80aeffe8c48852d245c32",
+      "sha256": "117803458053098cc96242fd7c42fa2c9e06c9fce971d452a2150eb3d133f91b",
       "reason": "site hero film, from the same published launch post"
     },
     {
       "rule": "media-unlisted",
-      "sha256": "cce560018006b9f0ca06d4bdfb23ab1fc5e33b8ec5596d143eb634a54f4c4a2e",
+      "sha256": "fecb3ac10a2c5a57ac0de6e9387ff0f3c7960353d9e797a9022a667e92f980db",
       "reason": "site hero film, from the same published launch post"
     },
     {
       "rule": "media-unlisted",
-      "sha256": "2d72e688c88c13d89a99efa2b35e61a7c8c10f2f8904006d799ff7cc9632ee34",
+      "sha256": "3206d783cb6f81f47534e3e762af6eb5f488c5e19d3ae7a33c1a9f6a5e2634b0",
       "reason": "still frame of the site hero film"
     },
     {
@@ -139,42 +139,42 @@
     },
     {
       "rule": "media-unlisted",
-      "sha256": "29b63fd71241289c1c7d5878bdca7738ac755147f16a6c8f7304f7894aeb4edf",
+      "sha256": "fb5681fb5d44a0e25ea418d54973660f7b25742dbbd7657921cb5717512fa1f8",
       "reason": "Profile-Wrap 0.6.0 media (docs/assets/hero.gif): rendered from the demo workspace or drawn by brand/make_brand.py, fictional content"
     },
     {
       "rule": "media-unlisted",
-      "sha256": "6f726f26b7582f9d13af8bc85b37a001a19ebbf2ce4ce6fbcf3a5497cd48143a",
+      "sha256": "01cfc3bc175be42f93b575e8ad02a28a3d18e7caf1e60efcc0dff74faeda4ad0",
       "reason": "Profile-Wrap 0.6.0 media (docs/assets/board.png): rendered from the demo workspace or drawn by brand/make_brand.py, fictional content"
     },
     {
       "rule": "media-unlisted",
-      "sha256": "a8662eb1243e91d2de54898c5fa1f2834411f0b9bcff550deb6ca96853b41b56",
+      "sha256": "6e7420d923b478504c29ce5500b902cfa572b1ed154780bc0a2aa1568b28fa08",
       "reason": "Profile-Wrap 0.6.0 media (docs/assets/gui.png): rendered from the demo workspace or drawn by brand/make_brand.py, fictional content"
     },
     {
       "rule": "media-unlisted",
-      "sha256": "cf86c8662618384e78f77a72f71ab45e170e5be679f42b3fee596438ccc8a591",
+      "sha256": "440d301a12751a584a27d2ad750e8167c7f084ffc2a117737053caebac455211",
       "reason": "Profile-Wrap 0.6.0 media (docs/assets/gui-ar.png): rendered from the demo workspace or drawn by brand/make_brand.py, fictional content"
     },
     {
       "rule": "media-unlisted",
-      "sha256": "906d81747d1403652ac91f1f748aef93fb569c235fb72291e5a2007f3f60219d",
+      "sha256": "0b476c4cc037496eb24cfcbe226d81f8e79188cc1242686afc411982c3a1fdc9",
       "reason": "Profile-Wrap 0.6.0 media (site/board.webp): rendered from the demo workspace or drawn by brand/make_brand.py, fictional content"
     },
     {
       "rule": "media-unlisted",
-      "sha256": "d3de1b45fc3e9717be1710d84e963bf61d43e62db18c4e18f207b90bf9277fbe",
+      "sha256": "9bf72c763739668775142e34b185227c7a60d628f296d914211c8d8b85a17d8c",
       "reason": "Profile-Wrap 0.6.0 media (site/og.png): rendered from the demo workspace or drawn by brand/make_brand.py, fictional content"
     },
     {
       "rule": "media-unlisted",
-      "sha256": "641139130b75baaf27e03616ee322d872524396f5ab1dfb20112983dfe31bbc4",
+      "sha256": "ad5367a87c674690ae01072d708a33b6523b67fbf5553ced24c55c01fbae22e0",
       "reason": "Profile-Wrap 0.6.0 media (site/hero-still.png): rendered from the demo workspace or drawn by brand/make_brand.py, fictional content"
     },
     {
       "rule": "media-unlisted",
-      "sha256": "c48451242c787d774518331cb4854d238d3ba1afd29fd5690e6060f48224355b",
+      "sha256": "a36228f83f5c5298240e59fc393dd72e9955b9ad1f3c06d6bd0ea39b3039ab65",
       "reason": "Profile-Wrap 0.6.0 media (media/banner.png): rendered from the demo workspace or drawn by brand/make_brand.py, fictional content"
     },
     {

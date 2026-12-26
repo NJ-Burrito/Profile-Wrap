@@ -58,7 +58,7 @@ def _stray_fonts(root):
     allowed_dir = root / "site" / "fonts"
     app = {root / "gui_assets" / n for n in ("NJSans.woff2", "NJSerifDisplay.woff2")}
     return [p for p in root.rglob("*") if p.suffix.lower() in (".woff", ".woff2", ".ttf", ".otf")
-            and ".git" not in p.parts and "node_modules" not in p.parts
+            and ".git" not in p.parts and "node_modules" not in p.parts and ".venv" not in p.parts
             and p not in app and not (p.parent == allowed_dir and p.suffix.lower() == ".woff2")]
 
 

@@ -4,12 +4,12 @@
   "allow": [
     {
       "rule": "font-binary",
-      "sha256": "91dd06adb20bef7b142ce40ab023f3b701046ee47a11b67d22d32bddb72547f4",
+      "sha256": "ff69f3ef025b9b69278be24c3668772b7d70e3fae15c612ed84c8a57eb16aeb7",
       "reason": "NJ-Font (SIL OFL), the app's own face, NJSans.woff2; licence in gui_assets/OFL-NJ-Font.txt"
     },
     {
       "rule": "font-binary",
-      "sha256": "b21a6dca0a5d358ddfa02350f9a6f529933c5ac608f7763f64aedf5c5d8981fd",
+      "sha256": "422e3a2773fdf9a689ea3ce57b87682e2250f07e930996f80b2ebea071132e0a",
       "reason": "NJ-Font (SIL OFL), the app's own face, NJSerifDisplay.woff2; licence in gui_assets/OFL-NJ-Font.txt"
     },
     {
@@ -34,17 +34,17 @@
     },
     {
       "rule": "font-binary",
-      "sha256": "53932725e55bddd2d73c371533ae82fd5d1d265c7d33469150803a6f2b30a168",
+      "sha256": "5fb936079eed7824dbfff1a09da51e0ecfe15ccc703efbed156dd754bcbc650d",
       "reason": "NJ-Font (SIL OFL) subset for the site, display-bold.woff2"
     },
     {
       "rule": "font-binary",
-      "sha256": "b0ce7bc9325ac4b32cf8c310d49752f9c9ec41896dd584e11d6da864d46c86d5",
+      "sha256": "44a7a5b15094386ad9f1fb41c0a134f6436b2f82e59e0d2fae66f975d875596b",
       "reason": "NJ-Font (SIL OFL) subset for the site, sans-bold.woff2"
     },
     {
       "rule": "font-binary",
-      "sha256": "71936d2e833aad17e895ca463e1caeeeb4c2d72f21fe13f2062fd46241b4fb06",
+      "sha256": "eaf1f37e719b1b4582ef04f28ff4dd93204c7103b23d0e32dc0be5f86d3156aa",
       "reason": "NJ-Font (SIL OFL) subset for the site, sans-regular.woff2"
     },
     {
@@ -99,17 +99,17 @@
     },
     {
       "rule": "font-binary",
-      "sha256": "33a8f20b7452bd872d7752c2c3a6994c64a40080e169bd820efa1654873da215",
+      "sha256": "dcf9161362b29ec4dd5d09e91b82c0e17f991f01c705b586963d4b69b3fd63a0",
       "reason": "NJ-Font (SIL OFL) subset for the site, display-bold-latin.woff2"
     },
     {
       "rule": "font-binary",
-      "sha256": "d4d48336a54766e4277f19923a139b20f0bc80de120025f4d15859c2ee9ffc22",
+      "sha256": "26a9482b13b65c004d9b0a1268711431c688f0448c5cf543f2a6b13095d288c3",
       "reason": "NJ-Font (SIL OFL) subset for the site, sans-bold-latin.woff2"
     },
     {
       "rule": "font-binary",
-      "sha256": "8f69cc64a06797fee101086c9fbbff161a5b984b2304950c10dc8906e0ef174b",
+      "sha256": "a398e07ac153ec1cf0739c62904a397d1329b44251b228210efa9fca7a948579",
       "reason": "NJ-Font (SIL OFL) subset for the site, sans-regular-latin.woff2"
     },
     {

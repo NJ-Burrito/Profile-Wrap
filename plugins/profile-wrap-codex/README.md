@@ -17,7 +17,7 @@ portable Agent Skills (`SKILL.md` with `name` and `description`):
 | `pw-ship` | review, Allow, queue, post and report; every refusal explained |
 | `pw-browser` | read LinkedIn in your own open browser; like, comment, reply or post when you approve that one action (Windows) |
 
-The skills call the `profile-wrap` command line, so install it first (`uv tool install https://github.com/NJ-Burrito/Profile-Wrap/releases/download/v0.8.1/profile_wrap-0.8.1-py3-none-any.whl`).
+The skills call the `profile-wrap` command line, so install it first (`uv tool install https://github.com/NJ-Burrito/Profile-Wrap/releases/download/v0.8.2/profile_wrap-0.8.2-py3-none-any.whl`).
 There are no hooks in this plugin. The optional read-only MCP server (`profile-wrap-mcp`) is configured
 in `config.toml`; see `docs/CODEX.md` in the repository.
 

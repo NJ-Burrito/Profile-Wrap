@@ -1,6 +1,6 @@
 {
   "name": "profile-wrap",
-  "version": "0.8.1",
+  "version": "0.8.2",
   "description": "Plan, write, check and ship LinkedIn posts from Claude Code. Fact-gated drafts, Arabic and English first-class, a review board, official API posting, and reading or approved actions in your own open browser. Independent, not affiliated with LinkedIn.",
   "author": { "name": "Profile-Wrap contributors", "url": "https://github.com/NJ-Burrito" },
   "homepage": "https://github.com/NJ-Burrito/Profile-Wrap",

@@ -36,7 +36,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 
-VERSION = "0.6.0"                       # shown in the sidebar of the shots
+VERSION = "0.8.2"                       # shown in the sidebar of the shots
 DEMO_PATH = "~/Profile-Wrap/demo"       # replaces the throwaway workspace path in the shots
 FONTS = ROOT / "site" / "fonts"
 LOCKUP_DARK = ROOT / "brand" / "svg" / "lockup-dark.svg"

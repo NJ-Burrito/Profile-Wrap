@@ -42,7 +42,7 @@ Not related to woodworking machines or other products with a similar name.
 ## Related
 
 - [Nader Alzghoul, QA Automation Engineer](https://nj-burrito.github.io/): the author
-- [NJ-Kit](https://nj-burrito.github.io/NJ-Kit/): a working method in 63 skills
+- [NJ-Kit](https://nj-burrito.github.io/NJ-Kit/): a working method in 64 skills
 - [QA-Wrap](https://nj-burrito.github.io/QA-Wrap/): browser extension that turns a test session into a bug report
 - [NJ-Whip](https://nj-burrito.github.io/NJ-Whip/): an on-screen whip for Windows
 - [Business-Wrap](https://nj-burrito.github.io/Business-Wrap/): evidence in, one document in two languages
